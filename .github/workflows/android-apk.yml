@@ -1,6 +1,20 @@
 name: Build Android APK
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'game.js'
+      - 'audio.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'icons/**'
+      - 'CoutoMistoHeritage_intro_720p.mp4'
+      - 'victory.mp4'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
   push:
     branches: [main]
