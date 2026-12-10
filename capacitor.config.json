@@ -1,0 +1,13 @@
+{
+  "appId": "pt.coutomisto.heritage",
+  "appName": "Couto Misto Heritage",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
