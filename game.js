@@ -1623,10 +1623,13 @@ function loop(now){
  if(!runtimeError){
   try{
    let t=performance.now();if(state==='playing')update(dt);perfUpdateMs=performance.now()-t;
-   t=performance.now();draw();perfDrawMs=performance.now()-t;
-   perfFrameMs=perfUpdateMs+perfDrawMs;perfFps=rawDt>0?Math.round(1/rawDt):0;
-   if(vignetteEl)vignetteEl.classList.toggle('hurt',state==='playing'&&!!player&&player.hp>0&&player.hp/player.max<.3);
-   drawDebugOverlay();
+   const shouldRender=!MOBILE_RENDER_INTERVAL||!lastRenderAt||now-lastRenderAt>=MOBILE_RENDER_INTERVAL;
+   if(shouldRender){
+    t=performance.now();draw();perfDrawMs=performance.now()-t;lastRenderAt=now;
+    perfFrameMs=perfUpdateMs+perfDrawMs;perfFps=rawDt>0?Math.round(1/rawDt):0;
+    if(vignetteEl)vignetteEl.classList.toggle('hurt',state==='playing'&&!!player&&player.hp>0&&player.hp/player.max<.3);
+    drawDebugOverlay();
+   }
   }catch(err){
    runtimeError=err;state='error';console.error('Couto Misto runtime stopped safely:',err);
    ui.toast.textContent='GAME ERROR · OPEN THE BROWSER CONSOLE AND RELOAD';ui.toast.classList.add('show');
