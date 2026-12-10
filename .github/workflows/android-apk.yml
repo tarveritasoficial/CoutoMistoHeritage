@@ -27,7 +27,6 @@ on:
       - 'CoutoMistoHeritage_intro_720p.mp4'
       - 'victory.mp4'
       - 'package.json'
-      - 'package-lock.json'
       - 'capacitor.config.json'
       - 'scripts/**'
       - '.github/workflows/android-apk.yml'
@@ -47,7 +46,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
