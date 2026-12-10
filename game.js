@@ -18,10 +18,13 @@ const FACTIONS = {
 const keys = Object.create(null), mouse = {x:0,y:0,down:false};
 let escortFormation='wedge',friendlyUnits=[],farmAnimals=[],peasants=[],hudRefreshTimer=0;
 let dpr=1, vw=0,vh=0, camera={x:WORLD.cx,y:WORLD.cy}, zoom=1, state='menu', last=0, elapsed=0, wave=0, score=0, fortress=100, spawnClock=0, waveGap=3, enemies=[], bullets=[], particles=[], guards=[], escorts=[], cavalryCharges=[], defenders=[], villagers=[], sheep=[], cows=[], chickens=[], walls=[], camps=[], victoryTimer=0, waveActive=false, player, cannonCooldown=0, toastTimer=0, bannerTimer=0, reloadTimer=0, swordTimer=0, mobileMove={x:0,y:0}, mobileAim={x:0,y:0}, mobileAimActive=false, touchFire=false, idCounter=0, floaters=[];
-const MAX_ACTIVE_ENEMIES=220,MAX_WAVE_ENEMIES=72,MAX_PARTICLES=900,MAX_BULLETS=320;
+const IS_TOUCH_DEVICE=matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints||0)>0;
+const MOBILE_RENDER_INTERVAL=IS_TOUCH_DEVICE?1000/30:0;
+let lastRenderAt=0;
+const MAX_ACTIVE_ENEMIES=220,MAX_WAVE_ENEMIES=72,MAX_PARTICLES=IS_TOUCH_DEVICE?450:900,MAX_BULLETS=320;
 const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)}, angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 function addParticle(p){if(particles.length<MAX_PARTICLES)particles.push(p)}
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);vw=r.width;vh=r.height;canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,IS_TOUCH_DEVICE?1.5:2);vw=r.width;vh=r.height;canvas.width=Math.round(vw*dpr);canvas.height=Math.round(vh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);lastRenderAt=0}
 window.addEventListener('resize',resize); resize();
 function worldPoint(sx,sy){return {x:camera.x+(sx-vw/2)/zoom,y:camera.y+(sy-vh/2)/zoom}}
 function screenPoint(p){return {x:(p.x-camera.x)*zoom+vw/2,y:(p.y-camera.y)*zoom+vh/2}}
