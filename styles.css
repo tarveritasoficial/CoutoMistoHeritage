@@ -266,3 +266,9 @@ html,body{overscroll-behavior:none}
 .small-btn.off{opacity:.45;text-decoration:line-through}
 .best-record{min-height:14px;margin:-4px 0 10px;font-size:9px;letter-spacing:2px;color:#d4b36a;font-weight:700}
 .diff-label{margin:2px 0 6px;font-size:8px}
+
+
+/* Android PWA install affordance */
+#install-app{border-color:#d4b36a;color:#f0d38c;font-weight:800;font-size:19px;line-height:1}
+#install-app:active{transform:translateY(1px)}
+#install-app:disabled{opacity:.55;cursor:wait}
