@@ -6,6 +6,14 @@ A 2D top-down fortress-defense game built with HTML5 Canvas, CSS and vanilla Jav
 
 https://tarveritasoficial.github.io/CoutoMistoHeritage/
 
+## Install on Android
+
+Couto Misto Heritage is an installable Progressive Web App (PWA). Open the game in Chrome on Android, use the **Install app** button when it appears (or Chrome's menu → **Install app** / **Add to Home screen**), and launch it from the new home-screen icon. It opens in a standalone app window.
+
+The service worker caches the game shell (HTML, CSS, JavaScript and app icons) after the first successful online visit. The core game can then load offline. Intro and victory videos, Google Fonts and other external resources are not precached, so those extras may require an internet connection. Saved campaign records and garrison settings continue to use the browser's existing local storage on the same device and browser profile.
+
+To publish a PWA update, push to `main`; the Pages workflow publishes it. The service worker installs the updated shell and removes older PWA shell caches after activation.
+
 ## Controls
 
 - **WASD / Arrow keys:** move
