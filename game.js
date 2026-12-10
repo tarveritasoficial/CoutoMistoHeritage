@@ -480,7 +480,7 @@ function makeSoldier(x,y,faction,type='rifleman',friendly=false,elite=false){ret
 function reset(){
  cavalryCharges=[];for(const r of RIVER_DEFS)for(const b of r.bridges)b.chargeSent=false;
  camera.x=clamp(WORLD.cx,vw/(2*zoom),WORLD.w-vw/(2*zoom));camera.y=clamp(WORLD.cy,vh/(2*zoom),WORLD.h-vh/(2*zoom));
- wave=0;score=0;fortress=100;escortFormation='wedge';$('touch-formation').textContent='LINE';elapsed=0;campHintAt=-99;lastPlayerHp=100;lastPlayerHp=100;spawnClock=0;waveGap=2;
+ wave=0;score=0;fortress=100;escortFormation='wedge';$('touch-formation').textContent='LINE';elapsed=0;campHintAt=-99;lastPlayerHp=100;spawnClock=0;waveGap=2;
  enemies=[];bullets=[];particles=[];floaters=[];corpses.length=0;villagers=[];sheep=[];guards=[];escorts=[];defenders=[];peasants=[];idCounter=0;
  const wallCount=clamp(Math.floor(Number($('wall-count').value)||0),0,MAX_ROLE);
  const guardCount=clamp(Math.floor(Number($('guard-count').value)||0),0,MAX_ROLE);
@@ -1609,13 +1609,13 @@ function drawMinimap(){
 }
 function drawMenuPreview(){ctx.save();ctx.globalAlpha=.18;ctx.translate(vw/2-camera.x*zoom,vh/2-camera.y*zoom);ctx.scale(zoom,zoom);ctx.strokeStyle='#d4b36a';ctx.lineWidth=3;pathPoly(starPoints(WORLD.cx,WORLD.cy,500,395));ctx.stroke();ctx.restore()}
 const vignetteEl=$('vignette');
-let runtimeError=null,debugOverlay=false,perfFrameMs=0,perfUpdateMs=0,perfDrawMs=0,perfFps=0,perfSamples=0;
+let runtimeError=null,debugOverlay=new URLSearchParams(location.search).get('debug')==='1',perfFrameMs=0,perfUpdateMs=0,perfDrawMs=0,perfFps=0,perfRenderFps=0,perfSamples=0;
 function drawDebugOverlay(){
  if(!debugOverlay)return;
  const alive=enemies.reduce((n,e)=>n+(e.hp>0?1:0),0),friendly=guards.filter(e=>e.hp>0).length+escorts.filter(e=>e.hp>0).length+defenders.filter(e=>e.hp>0).length;
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=.94;ctx.fillStyle='#101812';ctx.fillRect(12,vh-150,285,138);
  ctx.globalAlpha=1;ctx.fillStyle='#e8d6a8';ctx.font='12px monospace';
- const lines=['DEBUG · F3 TO HIDE','FPS '+perfFps+'  FRAME '+perfFrameMs.toFixed(1)+' ms','UPDATE '+perfUpdateMs.toFixed(1)+' ms  DRAW '+perfDrawMs.toFixed(1)+' ms','ENEMIES '+alive+'  FRIENDLY '+friendly,'BULLETS '+bullets.length+'  PARTICLES '+particles.length,'RIVER SEGMENT TESTS '+riverCollisionChecks];
+ const lines=['DEBUG · F3 TO HIDE','RENDER FPS '+perfRenderFps+'  RAF '+perfFps,'FRAME '+perfFrameMs.toFixed(1)+' ms','UPDATE '+perfUpdateMs.toFixed(1)+' ms  DRAW '+perfDrawMs.toFixed(1)+' ms','ENEMIES '+alive+'  FRIENDLY '+friendly,'BULLETS '+bullets.length+'  PARTICLES '+particles.length,'RIVER SEGMENT TESTS '+riverCollisionChecks];
  lines.forEach((line,i)=>ctx.fillText(line,22,vh-130+i*19));ctx.restore();
 }
 function loop(now){
@@ -1625,8 +1625,9 @@ function loop(now){
    let t=performance.now();if(state==='playing')update(dt);perfUpdateMs=performance.now()-t;
    const shouldRender=!MOBILE_RENDER_INTERVAL||!lastRenderAt||now-lastRenderAt>=MOBILE_RENDER_INTERVAL;
    if(shouldRender){
+    const renderInterval=lastRenderAt>0?(now-lastRenderAt)/1000:0;
     t=performance.now();draw();perfDrawMs=performance.now()-t;lastRenderAt=now;
-    perfFrameMs=perfUpdateMs+perfDrawMs;perfFps=rawDt>0?Math.round(1/rawDt):0;
+    perfFrameMs=perfUpdateMs+perfDrawMs;perfFps=rawDt>0?Math.round(1/rawDt):0;perfRenderFps=renderInterval>0?Math.round(1/renderInterval):0;
     if(vignetteEl)vignetteEl.classList.toggle('hurt',state==='playing'&&!!player&&player.hp>0&&player.hp/player.max<.3);
     drawDebugOverlay();
    }
