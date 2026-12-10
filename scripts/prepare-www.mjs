@@ -2,7 +2,11 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('../www/', import.meta.url);
+const assets = new URL('../assets/', import.meta.url);
 await mkdir(output, { recursive: true });
+await mkdir(assets, { recursive: true });
+await cp(new URL('icons/icon-512.png', root), new URL('icon-only.png', assets));
+await cp(new URL('icons/icon-512.png', root), new URL('splash.png', assets));
 
 for (const file of [
   'index.html',
