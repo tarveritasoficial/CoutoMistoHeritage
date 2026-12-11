@@ -31,6 +31,35 @@ function screenPoint(p){return {x:(p.x-camera.x)*zoom+vw/2,y:(p.y-camera.y)*zoom
 function toast(t){ui.toast.textContent=t;ui.toast.classList.add('show');toastTimer=2.1}
 function banner(t){ui.banner.textContent=t;ui.banner.classList.add('show');bannerTimer=2.8}
 function clearNotices(){toastTimer=bannerTimer=0;ui.toast.classList.remove('show');ui.banner.classList.remove('show')}
+// ---- Collapsible sections (phones). Keep the query in step with the phone block in styles.css ----
+const COMPACT=matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)');
+const UI_KEY='cmh-ui-v1';
+const uiOpen=(()=>{try{return JSON.parse(localStorage.getItem(UI_KEY))||{}}catch(e){return {}}})();
+function rememberOpen(key,open){uiOpen[key]=open;try{localStorage.setItem(UI_KEY,JSON.stringify(uiOpen))}catch(e){}}
+function syncPanels(){
+ // Large screens show everything; phones show what the player last chose (closed by default).
+ const compact=COMPACT.matches;
+ document.querySelectorAll('details[data-fold]').forEach(d=>d.open=!compact||!!uiOpen[d.dataset.fold]);
+ const camps=!compact||!!uiOpen.camps,map=compact&&!!uiOpen.map;
+ $('camp-objectives').classList.toggle('collapsed',!camps);$('camp-toggle').setAttribute('aria-expanded',String(camps));
+ $('map-toggle').setAttribute('aria-expanded',String(map));
+ lastRenderAt=0;
+}
+document.querySelectorAll('details[data-fold]>summary').forEach(s=>s.addEventListener('click',()=>{const d=s.parentElement;if(COMPACT.matches)rememberOpen(d.dataset.fold,!d.open)}));
+// The map and the camp list share the same space on a phone, so opening one closes the other.
+$('camp-toggle').addEventListener('click',()=>{if(!COMPACT.matches)return;const open=!uiOpen.camps;rememberOpen('camps',open);if(open)rememberOpen('map',false);syncPanels()});
+$('map-toggle').addEventListener('click',()=>{const open=!uiOpen.map;rememberOpen('map',open);if(open)rememberOpen('camps',false);syncPanels()});
+COMPACT.addEventListener('change',syncPanels);
+// Where the minimap is drawn, or null while it is folded away.
+function minimapRect(){
+ const ratio=WORLD.h/WORLD.w;
+ if(!COMPACT.matches){const mw=Math.round(clamp(vw*.17,112,190));return {mx:12,my:88,mw,mh:Math.round(mw*ratio)}}
+ if(!uiOpen.map)return null;
+ // Portrait: full width, between the toggles and the sticks. Landscape: between the meters and zoom buttons.
+ const portrait=vh>vw,left=portrait?9:300,right=portrait?9:152,my=portrait?107:8;
+ const room=vh-my-(portrait?230:70),mw=Math.round(Math.min(vw-left-right,room/ratio));
+ return {mx:Math.round(left+(vw-left-right-mw)/2),my,mw,mh:Math.round(mw*ratio)};
+}
 function toggleFormation(){
  if(state!=='playing')return;
  escortFormation=escortFormation==='wedge'?'line':'wedge';
@@ -590,7 +619,7 @@ function restoreDeployment(){
  ['wall-count','guard-count','active-count','farmer-count'].forEach((id,i)=>{const max=i===3?MAX_FARMERS:MAX_ROLE;$(id).value=clamp(Math.floor(a[i])||0,0,max)});
 }
 const showZoom=v=>$('zoom-controls').classList.toggle('hidden',!v);
-function start(){showZoom(true);saveDeployment();resize();setZoom(defaultZoom());$('victory-video').pause();$('victory-video').currentTime=0;reset();spawnOpeningArmy();wave=1;waveActive=true;ui.wave.textContent='1';state='playing';ui.menu.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.remove('hidden');syncTouchUI();banner('WAVE 1 · OPENING ASSAULT');if(touchUI()&&innerHeight>innerWidth)setTimeout(()=>{if(state==='playing')toast('Tip: rotate your phone to landscape for a wider view')},3200);toast('140 soldiers and 28 cannons from all four nations are advancing');last=performance.now()}
+function start(){showZoom(true);saveDeployment();resize();setZoom(defaultZoom());$('victory-video').pause();$('victory-video').currentTime=0;reset();spawnOpeningArmy();wave=1;waveActive=true;ui.wave.textContent='1';state='playing';ui.menu.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.remove('hidden');syncTouchUI();banner('WAVE 1 · OPENING ASSAULT');toast('140 soldiers and 28 cannons from all four nations are advancing');last=performance.now()}
 function pause(){if(state==='playing'){state='paused';ui.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';ui.pause.classList.add('hidden');last=performance.now()}}function mainMenu(){clearNotices();showZoom(false);$('victory-video').pause();$('victory-video').currentTime=0;state='menu';ui.menu.classList.remove('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');last=performance.now()}
 function gameOver(){state='over';clearNotices();showZoom(false);SFX.play('defeat');const newBest=recordRun(false);$('over-eyebrow').textContent='THE FORTRESS HAS FALLEN';$('over-title').textContent='DEFEAT';ui.over.classList.remove('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');$('final-stats').textContent=(newBest?'NEW BEST SCORE! ':'')+DIFFICULTIES[difficulty].name+' · Waves held: '+wave+' · Score: '+score+' · Defenders remaining: '+(guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length)+'/'+(guards.length+escorts.length+defenders.length)}
 function reload(){if(player.reload<=0&&player.ammo<player.maxAmmo){player.reload=1.25;toast('Reloading musket…')}}
@@ -1530,16 +1559,17 @@ function drawCampMarkers(){
  // With the touch controls on screen the zoom buttons, aim stick and action row cover the right and
  // bottom edges, so keep the edge arrows (and their labels) inside the free area above them.
  const touchUi=!ui.mobile.classList.contains('hidden');
- const margin=touchUi?64:32,top=116,bottom=touchUi?vh-250:vh-30,cx=vw/2,cy=(top+bottom)/2;
- // keep markers clear of the minimap (top-left) so their labels are never hidden behind it
- const mmW=Math.round(clamp(vw*.17,112,190)),mmR=12+mmW+8,mmB=88+Math.round(mmW*WORLD.h/WORLD.w)+10;
- for(const c of camps){if(c.destroyed)continue;const sp=screenPoint(c),sx=sp.x,sy=sp.y;if(sx>=margin&&sx<=vw-margin&&sy>=top&&sy<=bottom)continue;const dx=sx-cx,dy=sy-cy,hw=Math.max(1,vw/2-margin),hh=Math.max(1,(bottom-top)/2),k=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),px0=cx+dx*k,py=cy+dy*k,px=(px0<mmR+52&&py<mmB)?Math.min(mmR+52,vw-margin):px0,a=Math.atan2(dy,dx),f=FACTIONS[c.faction];
+ const portrait=vh>vw,margin=touchUi?(portrait?44:64):32,top=COMPACT.matches?122:116;
+ const bottom=Math.max(top+60,touchUi?vh-(portrait?236:122):vh-30),cx=vw/2,cy=(top+bottom)/2;
+ // keep markers clear of the minimap so their labels are never hidden behind it
+ const mm=minimapRect(),mmR=mm?mm.mx+mm.mw+8:0,mmB=mm?mm.my+mm.mh+10:0;
+ for(const c of camps){if(c.destroyed)continue;const sp=screenPoint(c),sx=sp.x,sy=sp.y;if(sx>=margin&&sx<=vw-margin&&sy>=top&&sy<=bottom)continue;const dx=sx-cx,dy=sy-cy,hw=Math.max(1,vw/2-margin),hh=Math.max(1,(bottom-top)/2),k=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),px0=cx+dx*k,py=cy+dy*k,px=(mm&&!COMPACT.matches&&px0<mmR+52&&py<mmB)?Math.min(mmR+52,vw-margin):px0,a=Math.atan2(dy,dx),f=FACTIONS[c.faction];
  ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=f.a;ctx.strokeStyle='#f3e6c5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-7);ctx.lineTo(-4,0);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  const pct=Math.ceil(c.hp/c.max*100);ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.fillStyle='#f3e6c5';const label=c.name.replace(' CAMP',''),txt=label+' · '+pct+'%',tw=ctx.measureText(txt).width,lx=clamp(px,tw/2+6,vw-tw/2-6);ctx.strokeText(txt,lx,py-12);ctx.fillText(txt,lx,py-12);ctx.textAlign='left';
  }
 }
 function drawOffscreenMarkers(){
- const m=24,top=78,cx=vw/2,cy=(top+vh-m)/2;let n=0;
+ const m=24,top=COMPACT.matches?104:78,cx=vw/2,cy=(top+vh-m)/2;let n=0;
  const list=enemies.filter(e=>{if(e.hp<=0||e.campGuard)return false;const sp=screenPoint(e),sx=sp.x,sy=sp.y;return sx<0||sx>vw||sy<0||sy>vh}).sort((a,b)=>dist(a,player)-dist(b,player));
  for(const e of list){
   if(n++>=14)break;
@@ -1550,7 +1580,8 @@ function drawOffscreenMarkers(){
 
 let MINIMAP_FOREST=null;
 function drawMinimap(){
- const mw=Math.round(clamp(vw*.17,112,190)),mh=Math.round(mw*WORLD.h/WORLD.w),mx=12,my=88,sx=mw/WORLD.w,sy=mh/WORLD.h,X=x=>mx+x*sx,Y=y=>my+y*sy;
+ const rect=minimapRect();if(!rect)return;
+ const {mx,my,mw,mh}=rect,sx=mw/WORLD.w,sy=mh/WORLD.h,X=x=>mx+x*sx,Y=y=>my+y*sy;
  ctx.save();
  // Framed map with subtle terrain relief.
  ctx.globalAlpha=.96;ctx.fillStyle='#101a15';ctx.fillRect(mx-5,my-5,mw+10,mh+10);
@@ -1725,7 +1756,7 @@ ROLE_IDS.forEach(id=>$(id).addEventListener('input',updateDeployment));
 document.querySelectorAll('.step').forEach(b=>b.addEventListener('click',()=>{const inp=$(b.dataset.target);inp.value=clamp((Math.floor(Number(inp.value)||0))+Number(b.dataset.step),0,b.dataset.target==='farmer-count'?MAX_FARMERS:MAX_ROLE);updateDeployment()}));
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.preset.split(',');ROLE_IDS.forEach((id,i)=>{$(id).value=v[i]});updateDeployment()}));
 document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>setDifficulty(Number(b.dataset.diff))));
-showZoom(false);restoreDeployment();updateDeployment();updateBest();
+showZoom(false);syncPanels();restoreDeployment();updateDeployment();updateBest();
 $('start-btn').addEventListener('click',start);$('menu-btn').addEventListener('click',mainMenu);$('over-menu-btn').addEventListener('click',mainMenu);$('pause-btn').addEventListener('click',pause);$('resume-btn').addEventListener('click',pause);$('restart-btn').addEventListener('click',start);$('again-btn').addEventListener('click',()=>{if(runtimeError)location.reload();else start()});$('how-btn').addEventListener('click',()=>ui.orders.classList.remove('hidden'));$('close-orders').addEventListener('click',()=>ui.orders.classList.add('hidden'));
 $('touch-fire').addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true});$('touch-fire').addEventListener('pointerup',()=>touchFire=false);$('touch-fire').addEventListener('pointercancel',()=>touchFire=false);$('touch-fire').addEventListener('lostpointercapture',()=>touchFire=false);$('touch-sword').addEventListener('pointerdown',e=>{e.preventDefault();sword()});$('touch-reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
 $('touch-formation').addEventListener('pointerdown',e=>{e.preventDefault();toggleFormation()});

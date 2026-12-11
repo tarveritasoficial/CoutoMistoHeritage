@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <title>Couto Misto Heritage</title>
-  <link rel="stylesheet" href="styles.css?v=20261124-presets1">
+  <link rel="stylesheet" href="styles.css?v=20261211-mobile">
 </head>
 <body>
   <main id="game-shell">
@@ -48,12 +48,14 @@
           <h1>COUTO MISTO<br><em>HERITAGE</em></h1>
           <p>Stand with the defenders. Hold the walls. Protect the free lands.</p>
           <div id="best-record" class="best-record" aria-live="polite"></div>
-          <canvas id="fort-preview" width="640" height="560" aria-label="Fortress layout preview showing where your soldiers will stand"></canvas>
+          <details class="fold" data-fold="preview" open><summary>Fortress map &amp; legend</summary>
+            <canvas id="fort-preview" width="640" height="560" aria-label="Fortress layout preview showing where your soldiers will stand"></canvas>
           <div class="preview-legend">
             <span><i class="sw gate"></i>Gate · weakest point</span><span><i class="sw wall"></i>Wall</span><span><i class="sw bastion"></i>Bastion</span>
             <span><i class="dt wall"></i>Wall defenders</span><span><i class="dt active"></i>Active defenders</span><span><i class="dt guard"></i>Personal guard</span>
           </div>
           <div class="faction-strip"><span class="cm">COUTO MISTO</span><span class="pt">PORTUGAL</span><span class="es">SPAIN</span><span class="fr">FRANCE</span><span class="en">ENGLAND</span></div>
+            </details>
         </div>
         <div class="menu-right">
           <div class="deployment-panel">
@@ -70,6 +72,7 @@
               <button type="button" data-preset="10,20,40">FLYING COLUMN</button>
               <button type="button" data-preset="60,40,60">GRAND ARMY</button>
             </div>
+            <details class="fold" data-fold="garrison" open><summary>Garrison composition</summary>
             <div class="role-row">
               <div class="role-info"><b><i class="dt wall"></i>WALL DEFENDERS</b><small>Elite musketeers on the gates, bastions and walls</small></div>
               <div class="stepper"><button type="button" class="step" data-target="wall-count" data-step="-1" aria-label="Fewer wall defenders">−</button><input id="wall-count" type="number" min="0" max="100" value="20" inputmode="numeric"><button type="button" class="step" data-target="wall-count" data-step="1" aria-label="More wall defenders">+</button></div>
@@ -86,11 +89,12 @@
               <div class="role-info"><b><i class="dt guard"></i>FARMERS PER FARM</b><small>Slingers who defend each farm field (not counted in the total)</small></div>
               <div class="stepper"><button type="button" class="step" data-target="farmer-count" data-step="-1" aria-label="Fewer farmers">−</button><input id="farmer-count" type="number" min="0" max="16" value="8" inputmode="numeric"><button type="button" class="step" data-target="farmer-count" data-step="1" aria-label="More farmers">+</button></div>
             </div>
+            </details>
             <div class="deployment-total"><span>TOTAL SOLDIERS <em>(max 200)</em></span><strong id="deployment-total">20</strong></div>
             <div id="deployment-error" class="deployment-error" aria-live="polite"></div>
           </div>
-          <p class="wall-note">Nothing enters the fortress until it breaks a <b>gate</b>, <b>wall</b> or <b>bastion</b>. Gates fall first, so keep them manned. Masons repair the walls between waves. The gates open for <b>you</b>: ride out and burn the four <b>enemy camps</b> to win.</p>
-          <button id="start-btn" class="gold-btn">DEFEND THE FORTRESS</button><button id="how-btn" class="ghost-btn">FIELD ORDERS</button>
+          <details class="fold" data-fold="briefing" open><summary>Battle briefing</summary><p class="wall-note">Nothing enters the fortress until it breaks a <b>gate</b>, <b>wall</b> or <b>bastion</b>. Gates fall first, so keep them manned. Masons repair the walls between waves. The gates open for <b>you</b>: ride out and burn the four <b>enemy camps</b> to win.</p></details>
+          <div class="menu-actions"><button id="start-btn" class="gold-btn">DEFEND THE FORTRESS</button><button id="how-btn" class="ghost-btn">FIELD ORDERS</button></div>
         </div>
       </div></div>
       <div id="pause" class="overlay hidden"><div class="menu-card compact"><div class="eyebrow">FIELD ORDERS</div><h2>PAUSED</h2><p>The battle waits for your command.</p><button id="resume-btn" class="gold-btn">RESUME BATTLE</button><button id="restart-btn" class="ghost-btn">RESTART DEFENCE</button><button id="menu-btn" class="ghost-btn">BACK TO MAIN MENU</button></div></div>
@@ -119,9 +123,10 @@
         </div>
       </div>
       <div id="gameover" class="overlay hidden"><div class="menu-card compact"><div id="over-eyebrow" class="eyebrow">THE FORTRESS HAS FALLEN</div><h2 id="over-title">DEFEAT</h2><p id="final-stats">Your defence has ended.</p><button id="again-btn" class="gold-btn">DEFEND AGAIN</button><button id="over-menu-btn" class="ghost-btn">BACK TO MAIN MENU</button></div></div>
-      <div id="orders" class="overlay hidden"><div class="menu-card compact orders-card"><div class="eyebrow">FIELD MANUAL</div><h2>YOUR ORDERS</h2><p><b>WASD / Arrows</b> — move<br><b>Mouse</b> — aim<br><b>Left click</b> — fire musket<br><b>Space</b> — sword strike<br><b>F</b> — toggle guard line / wedge<br><b>R</b> — reload<br><b>E</b> — fire the bastion cannon<br><b>Esc</b> — pause</p><p><b>The walls</b> — nothing enters until it breaks a gate, wall or bastion. Gates are the weakest point. Walls shield your men from musket fire, and masons repair them between waves.</p><p><b>Leaving the fort</b> — your gates open for you and your guard. Sword or musket the <b>enemy camps</b> until they fall; each one destroyed means smaller enemy waves. Destroy all four to win. Garrisons defend each camp.</p><p class="muted">Mobile: use the left joystick to move and the right joystick to aim. Hold FIRE to shoot; use SWORD, RELOAD, LINE and CANNON for combat commands.</p><button id="close-orders" class="gold-btn">UNDERSTOOD</button></div></div>
+      <div id="orders" class="overlay hidden"><div class="menu-card compact orders-card"><div class="eyebrow">FIELD MANUAL</div><h2>YOUR ORDERS</h2><details class="fold" data-fold="orders-keys" open><summary>Keyboard &amp; mouse</summary><p><b>WASD / Arrows</b> — move<br><b>Mouse</b> — aim<br><b>Left click</b> — fire musket<br><b>Space</b> — sword strike<br><b>F</b> — toggle guard line / wedge<br><b>R</b> — reload<br><b>E</b> — fire the bastion cannon<br><b>Esc</b> — pause</p></details><details class="fold" data-fold="orders-walls" open><summary>The walls</summary><p><b>The walls</b> — nothing enters until it breaks a gate, wall or bastion. Gates are the weakest point. Walls shield your men from musket fire, and masons repair them between waves.</p></details><details class="fold" data-fold="orders-camps" open><summary>Leaving the fort</summary><p><b>Leaving the fort</b> — your gates open for you and your guard. Sword or musket the <b>enemy camps</b> until they fall; each one destroyed means smaller enemy waves. Destroy all four to win. Garrisons defend each camp.</p></details><details class="fold" data-fold="orders-touch" open><summary>Touch controls</summary><p class="muted">Mobile: use the left joystick to move and the right joystick to aim. Hold FIRE to shoot; use SWORD, RELOAD, LINE and CANNON for combat commands.</p></details><button id="close-orders" class="gold-btn">UNDERSTOOD</button></div></div>
       <div id="hud" class="hud hidden">
-        <div id="camp-objectives" class="camp-objectives"><div class="camp-objectives-heading"><span>ENEMY OBJECTIVES</span><b id="camp-objective-count">4 / 4 REMAINING</b></div><div class="camp-objective-list"><div class="camp-objective-row" id="camp-objective-0"><span class="camp-objective-dot france"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>FRENCH CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div><div class="camp-objective-row" id="camp-objective-1"><span class="camp-objective-dot spain"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>SPANISH CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div><div class="camp-objective-row" id="camp-objective-2"><span class="camp-objective-dot portugal"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>PORTUGUESE CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div><div class="camp-objective-row" id="camp-objective-3"><span class="camp-objective-dot england"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>ENGLISH CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div></div></div>
+        <button id="map-toggle" class="map-toggle" type="button" aria-expanded="false">MAP</button>
+        <div id="camp-objectives" class="camp-objectives"><button id="camp-toggle" class="camp-objectives-heading" type="button" aria-expanded="true"><span>ENEMY OBJECTIVES</span><b id="camp-objective-count">4 / 4 REMAINING</b></button><div class="camp-objective-list"><div class="camp-objective-row" id="camp-objective-0"><span class="camp-objective-dot france"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>FRENCH CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div><div class="camp-objective-row" id="camp-objective-1"><span class="camp-objective-dot spain"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>SPANISH CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div><div class="camp-objective-row" id="camp-objective-2"><span class="camp-objective-dot portugal"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>PORTUGUESE CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div><div class="camp-objective-row" id="camp-objective-3"><span class="camp-objective-dot england"></span><div class="camp-objective-info"><div class="camp-objective-top"><b>ENGLISH CAMP</b><small class="camp-objective-value">100%</small></div><div class="camp-objective-track"><i class="camp-objective-fill"></i></div></div></div></div></div>
         <div class="hud-left"><div class="meter"><span>HEALTH</span><div class="bar"><i id="health-bar"></i></div><b id="health-text">100</b></div><div class="meter"><span>FORTRESS</span><div class="bar fortress"><i id="fort-bar"></i></div><b id="fort-text">100%</b></div></div>
         <div class="hud-right"><div class="ammo"><span>MUSKET</span><b id="ammo">6 / 6</b><small id="reload-state">READY</small><div class="reload-track"><i id="reload-bar"></i></div></div><div class="nation-legend"><span class="dot pt"></span> PT <span class="dot es"></span> ES <span class="dot fr"></span> FR <span class="dot en"></span> EN</div></div>
         <div id="wave-banner" class="wave-banner"></div>
@@ -135,7 +140,7 @@
     <footer class="footer"><span>✦ FOR THE FREE LANDS OF COUTO MISTO</span><span>WASD MOVE · MOUSE AIM · SPACE SWORD · R RELOAD · E CANNON</span></footer>
   </main>
   <script src="audio.js?v=20261124-perf1"></script>
-  <script src="game.js?v=20261126-markers1"></script>
+  <script src="game.js?v=20261211-mobile"></script>
   <script src="pwa.js?v=1"></script>
 </body>
 </html>
