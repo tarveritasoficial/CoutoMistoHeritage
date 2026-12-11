@@ -1,7 +1,8 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const canvas = $('game'), ctx = canvas.getContext('2d');
+const canvas = $('game');
+let ctx = canvas.getContext('2d'); // swapped briefly to pre-render cached layers
 const ui = {menu:$('menu'),loading:$('loading'),hud:$('hud'),pause:$('pause'),over:$('gameover'),orders:$('orders'),mobile:$('mobile-controls'),wave:$('wave'),score:$('score'),guards:$('guards'),health:$('health-bar'),healthText:$('health-text'),fort:$('fort-bar'),fortText:$('fort-text'),ammo:$('ammo'),reload:$('reload-state'),banner:$('wave-banner'),toast:$('toast'),walls:$('walls'),camps:$('camps')};
 // Enemy strength: wave size and toughness multipliers.
 const DIFFICULTIES=[{name:'RECRUIT',count:.7,hp:.85},{name:'SOLDIER',count:1,hp:1},{name:'VETERAN',count:1.35,hp:1.25}];
@@ -455,7 +456,7 @@ function updateSheep(dt){
  sheep=sheep.filter(s=>!s.dead);cows=updateFarmAnimals(dt,cows);chickens=updateFarmAnimals(dt,chickens);
 }
 function victory(){
- state='victory';clearNotices();showZoom(false);SFX.play('victory');recordRun(true);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');
+ state='victory';lastRenderAt=0;clearNotices();showZoom(false);SFX.play('victory');recordRun(true);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');
  const alive=guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length;
  const total=guards.length+escorts.length+defenders.length;
  $('victory-score').textContent=score.toLocaleString();$('victory-waves').textContent=wave;$('victory-soldiers').textContent=alive+'/'+total;
@@ -620,8 +621,8 @@ function restoreDeployment(){
 }
 const showZoom=v=>$('zoom-controls').classList.toggle('hidden',!v);
 function start(){showZoom(true);saveDeployment();resize();setZoom(defaultZoom());$('victory-video').pause();$('victory-video').currentTime=0;reset();spawnOpeningArmy();wave=1;waveActive=true;ui.wave.textContent='1';state='playing';ui.menu.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.remove('hidden');syncTouchUI();banner('WAVE 1 · OPENING ASSAULT');toast('140 soldiers and 28 cannons from all four nations are advancing');last=performance.now()}
-function pause(){if(state==='playing'){state='paused';ui.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';ui.pause.classList.add('hidden');last=performance.now()}}function mainMenu(){clearNotices();showZoom(false);$('victory-video').pause();$('victory-video').currentTime=0;state='menu';ui.menu.classList.remove('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');last=performance.now()}
-function gameOver(){state='over';clearNotices();showZoom(false);SFX.play('defeat');const newBest=recordRun(false);$('over-eyebrow').textContent='THE FORTRESS HAS FALLEN';$('over-title').textContent='DEFEAT';ui.over.classList.remove('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');$('final-stats').textContent=(newBest?'NEW BEST SCORE! ':'')+DIFFICULTIES[difficulty].name+' · Waves held: '+wave+' · Score: '+score+' · Defenders remaining: '+(guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length)+'/'+(guards.length+escorts.length+defenders.length)}
+function pause(){if(state==='playing'){state='paused';ui.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';ui.pause.classList.add('hidden');last=performance.now()}}function mainMenu(){lastRenderAt=0;clearNotices();showZoom(false);$('victory-video').pause();$('victory-video').currentTime=0;state='menu';ui.menu.classList.remove('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');last=performance.now()}
+function gameOver(){state='over';lastRenderAt=0;clearNotices();showZoom(false);SFX.play('defeat');const newBest=recordRun(false);$('over-eyebrow').textContent='THE FORTRESS HAS FALLEN';$('over-title').textContent='DEFEAT';ui.over.classList.remove('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');$('final-stats').textContent=(newBest?'NEW BEST SCORE! ':'')+DIFFICULTIES[difficulty].name+' · Waves held: '+wave+' · Score: '+score+' · Defenders remaining: '+(guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length)+'/'+(guards.length+escorts.length+defenders.length)}
 function reload(){if(player.reload<=0&&player.ammo<player.maxAmmo){player.reload=1.25;toast('Reloading musket…')}}
 function shoot(from,dir,faction,damage=24,speed=520,siege=false){SFX.play(siege||damage>=80?'cannon':'musket',from.x,from.y);if(bullets.length<MAX_BULLETS)bullets.push({x:from.x+Math.cos(dir)*17,y:from.y+Math.sin(dir)*17,vx:Math.cos(dir)*speed,vy:Math.sin(dir)*speed,life:1.7,faction,damage,r:siege?5:4,siege});for(let i=0;i<4;i++)addParticle({x:from.x+Math.cos(dir)*12,y:from.y+Math.sin(dir)*12,vx:rand(-35,35)+Math.cos(dir)*rand(15,55),vy:rand(-35,35)+Math.sin(dir)*rand(15,55),life:rand(.12,.28),max:.28,color:'#f4d58c',r:rand(1,3)})}
 function sword(){if(player.sword>0)return;player.sword=.42;SFX.play('sword');let hit=0;for(const s of farmAnimals){if(s.hp>0&&dist(player,s)<(s.kind==='cow'?62:48)&&Math.abs(Math.atan2(Math.sin(angle(player,s)-player.dir),Math.cos(angle(player,s)-player.dir)))<1.25){damageAnimal(s,36);hit++}}for(const e of enemies){if(e.hp>0&&dist(player,e)<58&&Math.abs(Math.atan2(Math.sin(angle(player,e)-player.dir),Math.cos(angle(player,e)-player.dir)))<1.25){e.hp-=48;hit++ ;if(e.hp<=0)kill(e)}}for(const c of camps){if(!c.destroyed&&dist(player,c)<c.r+40){damageCamp(c,70);hit++}}if(hit)toast('Sword strike!')}
@@ -1110,6 +1111,8 @@ function drawTerrain(){ctx.fillStyle='#526b43';ctx.fillRect(0,0,vw,vh);ctx.save(
  drawRiversAndBridges();
  for(const c of camps)drawEnemyCamp(c);
  drawTrees();drawFarms();drawFortress();ctx.restore()}
+const riverYCache=new Map();
+function riverYCached(i,x){const k=i*100000+x;let y=riverYCache.get(k);if(y===undefined){y=riverYAtX(RIVER_LINES[i],x);riverYCache.set(k,y)}return y}
 function drawRiverPath(r){
  ctx.beginPath();
  for(let i=0;i<r.curves.length;i++){
@@ -1130,7 +1133,7 @@ function drawRiversAndBridges(){
   drawRiverPath(r);ctx.strokeStyle='rgba(25,65,72,.62)';ctx.lineWidth=54;ctx.stroke();
   // Irregular ripples and glints make this read as water, not a road.
   for(let k=0;k<34;k++){
-   const x=80+k*128+(k%3)*17,cy=riverYAtX(RIVER_LINES[RIVER_DEFS.indexOf(r)],x);
+   const x=80+k*128+(k%3)*17,cy=riverYCached(RIVER_DEFS.indexOf(r),x);
    if(!onScreen(x,cy,90))continue;
    ctx.strokeStyle=k%2?'rgba(190,220,207,.38)':'rgba(18,53,61,.32)';
    ctx.lineWidth=k%3===0?3:1.5;ctx.beginPath();
@@ -1140,7 +1143,7 @@ function drawRiversAndBridges(){
   ctx.globalAlpha=1;
   // Reeds and stones along the banks, kept clear of bridge decks.
   for(let k=0;k<24;k++){
-   const x=110+k*183+(k%2)*31,cy=riverYAtX(RIVER_LINES[RIVER_DEFS.indexOf(r)],x);
+   const x=110+k*183+(k%2)*31,cy=riverYCached(RIVER_DEFS.indexOf(r),x);
    if(!onScreen(x,cy,110)||r.bridges.some(b=>Math.abs(x-b.x)<95))continue;
    for(const side of [-1,1]){
     const rx=x+(k%3-1)*7,ry=cy+side*(61+(k%4)*3);
@@ -1579,9 +1582,8 @@ function drawOffscreenMarkers(){
 }
 
 let MINIMAP_FOREST=null;
-function drawMinimap(){
- const rect=minimapRect();if(!rect)return;
- const {mx,my,mw,mh}=rect,sx=mw/WORLD.w,sy=mh/WORLD.h,X=x=>mx+x*sx,Y=y=>my+y*sy;
+function drawMinimapBase(mx,my,mw,mh){
+ const sx=mw/WORLD.w,sy=mh/WORLD.h,X=x=>mx+x*sx,Y=y=>my+y*sy;
  ctx.save();
  // Framed map with subtle terrain relief.
  ctx.globalAlpha=.96;ctx.fillStyle='#101a15';ctx.fillRect(mx-5,my-5,mw+10,mh+10);
@@ -1622,13 +1624,6 @@ function drawMinimap(){
   const gx=X(WORLD.cx+Math.cos(a)*430),gy=Y(WORLD.cy+Math.sin(a)*430);
   ctx.fillStyle='#e4c47f';ctx.beginPath();ctx.arc(gx,gy,2.2,0,Math.PI*2);ctx.fill();
  }
- // Camps and their faction colours.
- for(const c of camps){
-  const cx=X(c.x),cy=Y(c.y),f=FACTIONS[c.faction]||FACTIONS.couto;
-  ctx.fillStyle=c.destroyed?'#59554b':f.a;ctx.fillRect(cx-3.5,cy-3.5,7,7);
-  ctx.strokeStyle='#101a15';ctx.lineWidth=1;ctx.strokeRect(cx-3.5,cy-3.5,7,7);
-  if(c.destroyed){ctx.strokeStyle='#eee1c7';ctx.beginPath();ctx.moveTo(cx-3,cy-3);ctx.lineTo(cx+3,cy+3);ctx.moveTo(cx+3,cy-3);ctx.lineTo(cx-3,cy+3);ctx.stroke()}
- }
  // Static minimap forest patches are also filtered once; only their projection changes with size.
  if(!MINIMAP_FOREST){
   MINIMAP_FOREST=[];
@@ -1640,6 +1635,27 @@ function drawMinimap(){
  for(const p of MINIMAP_FOREST){
   ctx.fillStyle='rgba(27,49,30,.58)';ctx.beginPath();ctx.arc(X(p.x),Y(p.y),Math.max(1.2,mw/WORLD.w*38),0,Math.PI*2);ctx.fill();
   ctx.fillStyle='rgba(119,139,78,.8)';ctx.beginPath();ctx.arc(X(p.x)-1,Y(p.y)-1,Math.max(.7,mw/WORLD.w*17),0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+// Terrain, rivers, roads, fort and forest never change: render them once per minimap size.
+let minimapCache=null;
+function drawMinimap(){
+ const rect=minimapRect();if(!rect)return;
+ const {mx,my,mw,mh}=rect,sx=mw/WORLD.w,sy=mh/WORLD.h,X=x=>mx+x*sx,Y=y=>my+y*sy;
+ const key=mw+'x'+mh+'@'+dpr;
+ if(!minimapCache||minimapCache.key!==key){
+  const layer=document.createElement('canvas');layer.key=key;layer.width=Math.round((mw+10)*dpr);layer.height=Math.round((mh+10)*dpr);
+  const screen=ctx;ctx=layer.getContext('2d');ctx.setTransform(dpr,0,0,dpr,(5-mx)*dpr,(5-my)*dpr);
+  drawMinimapBase(mx,my,mw,mh);ctx=screen;minimapCache=layer;
+ }
+ ctx.save();ctx.drawImage(minimapCache,mx-5,my-5,mw+10,mh+10);
+ // Camps and their faction colours.
+ for(const c of camps){
+  const cx=X(c.x),cy=Y(c.y),f=FACTIONS[c.faction]||FACTIONS.couto;
+  ctx.fillStyle=c.destroyed?'#59554b':f.a;ctx.fillRect(cx-3.5,cy-3.5,7,7);
+  ctx.strokeStyle='#101a15';ctx.lineWidth=1;ctx.strokeRect(cx-3.5,cy-3.5,7,7);
+  if(c.destroyed){ctx.strokeStyle='#eee1c7';ctx.beginPath();ctx.moveTo(cx-3,cy-3);ctx.lineTo(cx+3,cy+3);ctx.moveTo(cx+3,cy-3);ctx.lineTo(cx-3,cy+3);ctx.stroke()}
  }
  // Enemy wave positions.
  ctx.fillStyle='#f06a5d';for(const e of enemies){if(e.hp>0&&!e.campGuard){ctx.beginPath();ctx.arc(X(e.x),Y(e.y),1.6,0,Math.PI*2);ctx.fill()}}
@@ -1667,7 +1683,9 @@ function loop(now){
  if(!runtimeError){
   try{
    let t=performance.now();if(state==='playing')update(dt);perfUpdateMs=performance.now()-t;
-   const shouldRender=!MOBILE_RENDER_INTERVAL||!lastRenderAt||now-lastRenderAt>=MOBILE_RENDER_INTERVAL;
+   // Behind the menu and result screens nothing moves, so one frame is enough until a resize.
+   const frozen=lastRenderAt>0&&(state==='menu'||state==='over'||state==='victory');
+   const shouldRender=!frozen&&(!MOBILE_RENDER_INTERVAL||!lastRenderAt||now-lastRenderAt>=MOBILE_RENDER_INTERVAL);
    if(shouldRender){
     const renderInterval=lastRenderAt>0?(now-lastRenderAt)/1000:0;
     t=performance.now();draw();perfDrawMs=performance.now()-t;lastRenderAt=now;
@@ -1794,7 +1812,7 @@ function playTrailer(fromUser=false){
  if(attempt&&typeof attempt.then==='function')attempt.then(()=>{hideTrailerPlay();trailerSound.textContent=trailerVideo.muted?'ENABLE SOUND':'MUTE SOUND'}).catch(()=>showTrailerPlay('PLAY INTRO'));
  else hideTrailerPlay();
 }
-function finishTrailer(){if(!trailerScreen.classList.contains('hidden')){trailerScreen.classList.add('hidden');trailerVideo.pause();ui.menu.classList.remove('hidden');state='menu';last=performance.now()}}
+function finishTrailer(){lastRenderAt=0;if(!trailerScreen.classList.contains('hidden')){trailerScreen.classList.add('hidden');trailerVideo.pause();ui.menu.classList.remove('hidden');state='menu';last=performance.now()}}
 $('trailer-skip').addEventListener('click',finishTrailer);
 trailerPlay.addEventListener('click',()=>{if(trailerVideo.error||trailerVideo.networkState===HTMLMediaElement.NETWORK_NO_SOURCE){trailerSound.textContent='LOADING…';trailerVideo.load()}playTrailer(true)});
 $('trailer-sound').addEventListener('click',()=>{if(trailerVideo.paused){playTrailer(true);return}trailerVideo.muted=!trailerVideo.muted;trailerSound.textContent=trailerVideo.muted?'ENABLE SOUND':'MUTE SOUND'});

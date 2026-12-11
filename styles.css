@@ -211,6 +211,7 @@ html,body{overscroll-behavior:none}
  .top-stats span:nth-child(2),.top-stats span:nth-child(4){display:none}
  .small-btn,#pause-btn{width:40px;height:40px;min-width:40px;min-height:40px}
  .footer{display:none}
+ .overlay,.camp-objectives,.trailer-btn{backdrop-filter:none} /* blur is costly on phone GPUs */
 
  #hud .hud-left{top:6px;left:6px;gap:4px}
  #hud .hud-right{top:6px;right:6px;gap:4px}
