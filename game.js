@@ -30,6 +30,18 @@ function worldPoint(sx,sy){return {x:camera.x+(sx-vw/2)/zoom,y:camera.y+(sy-vh/2
 function screenPoint(p){return {x:(p.x-camera.x)*zoom+vw/2,y:(p.y-camera.y)*zoom+vh/2}}
 function toast(t){ui.toast.textContent=t;ui.toast.classList.add('show');toastTimer=2.1}
 function banner(t){ui.banner.textContent=t;ui.banner.classList.add('show');bannerTimer=2.8}
+function clearNotices(){toastTimer=bannerTimer=0;ui.toast.classList.remove('show');ui.banner.classList.remove('show')}
+function toggleFormation(){
+ if(state!=='playing')return;
+ escortFormation=escortFormation==='wedge'?'line':'wedge';
+ $('touch-formation').textContent=escortFormation==='line'?'WEDGE':'LINE'; // the button names the formation you switch to
+ banner(escortFormation==='line'?'GUARD FORMATION · LINE':'GUARD FORMATION · WEDGE');toast('Personal guard formation changed');
+}
+function fireCannon(){
+ if(state!=='playing')return;
+ if(cannonCooldown>0){toast('Cannon reloading…');return}
+ shoot(player,player.dir,'couto',88,390);cannonCooldown=4.5;toast('Bastion cannon fired · reloading');
+}
 function polygonPoints(cx,cy,r,n,rot=-Math.PI/2,inner){const pts=[];for(let i=0;i<n;i++){const a=rot+i*Math.PI*2/n;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r})}return pts}
 function starPoints(cx,cy,outer,inner,n=5){const pts=[];for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,r=i%2===0?outer:inner;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r})}return pts}
 function pathPoly(pts){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath()}
@@ -414,7 +426,7 @@ function updateSheep(dt){
  sheep=sheep.filter(s=>!s.dead);cows=updateFarmAnimals(dt,cows);chickens=updateFarmAnimals(dt,chickens);
 }
 function victory(){
- state='victory';showZoom(false);SFX.play('victory');recordRun(true);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');
+ state='victory';clearNotices();showZoom(false);SFX.play('victory');recordRun(true);ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');
  const alive=guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length;
  const total=guards.length+escorts.length+defenders.length;
  $('victory-score').textContent=score.toLocaleString();$('victory-waves').textContent=wave;$('victory-soldiers').textContent=alive+'/'+total;
@@ -478,6 +490,7 @@ function siege(e,dt,rad){
 }
 function makeSoldier(x,y,faction,type='rifleman',friendly=false,elite=false){return {id:++idCounter,x,y,vx:0,vy:0,dir:0,hp:type==='elephant'?210:elite?145:type==='cavalry'?85:type==='spearman'?78:type==='archer'?44:55,max:type==='elephant'?210:elite?145:type==='cavalry'?85:type==='spearman'?78:type==='archer'?44:55,faction,type,friendly,elite,attack:rand(.2,1),reload:rand(.2,1.5),flash:0,dead:false,charge:0}}
 function reset(){
+ cannonCooldown=0;mouse.down=false;touchFire=false;clearNotices();
  cavalryCharges=[];for(const r of RIVER_DEFS)for(const b of r.bridges)b.chargeSent=false;
  camera.x=clamp(WORLD.cx,vw/(2*zoom),WORLD.w-vw/(2*zoom));camera.y=clamp(WORLD.cy,vh/(2*zoom),WORLD.h-vh/(2*zoom));
  wave=0;score=0;fortress=100;escortFormation='wedge';$('touch-formation').textContent='LINE';elapsed=0;campHintAt=-99;lastPlayerHp=100;spawnClock=0;waveGap=2;
@@ -578,8 +591,8 @@ function restoreDeployment(){
 }
 const showZoom=v=>$('zoom-controls').classList.toggle('hidden',!v);
 function start(){showZoom(true);saveDeployment();resize();setZoom(defaultZoom());$('victory-video').pause();$('victory-video').currentTime=0;reset();spawnOpeningArmy();wave=1;waveActive=true;ui.wave.textContent='1';state='playing';ui.menu.classList.add('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.remove('hidden');syncTouchUI();banner('WAVE 1 · OPENING ASSAULT');if(touchUI()&&innerHeight>innerWidth)setTimeout(()=>{if(state==='playing')toast('Tip: rotate your phone to landscape for a wider view')},3200);toast('140 soldiers and 28 cannons from all four nations are advancing');last=performance.now()}
-function pause(){if(state==='playing'){state='paused';ui.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';ui.pause.classList.add('hidden');last=performance.now()}}function mainMenu(){showZoom(false);$('victory-video').pause();$('victory-video').currentTime=0;state='menu';ui.menu.classList.remove('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');last=performance.now()}
-function gameOver(){state='over';showZoom(false);SFX.play('defeat');const newBest=recordRun(false);$('over-eyebrow').textContent='THE FORTRESS HAS FALLEN';$('over-title').textContent='DEFEAT';ui.over.classList.remove('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');$('final-stats').textContent=(newBest?'NEW BEST SCORE! ':'')+DIFFICULTIES[difficulty].name+' · Waves held: '+wave+' · Score: '+score+' · Defenders remaining: '+(guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length)+'/'+(guards.length+escorts.length+defenders.length)}
+function pause(){if(state==='playing'){state='paused';ui.pause.classList.remove('hidden')}else if(state==='paused'){state='playing';ui.pause.classList.add('hidden');last=performance.now()}}function mainMenu(){clearNotices();showZoom(false);$('victory-video').pause();$('victory-video').currentTime=0;state='menu';ui.menu.classList.remove('hidden');ui.pause.classList.add('hidden');ui.over.classList.add('hidden');$('victory-screen').classList.add('hidden');ui.orders.classList.add('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');last=performance.now()}
+function gameOver(){state='over';clearNotices();showZoom(false);SFX.play('defeat');const newBest=recordRun(false);$('over-eyebrow').textContent='THE FORTRESS HAS FALLEN';$('over-title').textContent='DEFEAT';ui.over.classList.remove('hidden');ui.hud.classList.add('hidden');ui.mobile.classList.add('hidden');$('final-stats').textContent=(newBest?'NEW BEST SCORE! ':'')+DIFFICULTIES[difficulty].name+' · Waves held: '+wave+' · Score: '+score+' · Defenders remaining: '+(guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length)+'/'+(guards.length+escorts.length+defenders.length)}
 function reload(){if(player.reload<=0&&player.ammo<player.maxAmmo){player.reload=1.25;toast('Reloading musket…')}}
 function shoot(from,dir,faction,damage=24,speed=520,siege=false){SFX.play(siege||damage>=80?'cannon':'musket',from.x,from.y);if(bullets.length<MAX_BULLETS)bullets.push({x:from.x+Math.cos(dir)*17,y:from.y+Math.sin(dir)*17,vx:Math.cos(dir)*speed,vy:Math.sin(dir)*speed,life:1.7,faction,damage,r:siege?5:4,siege});for(let i=0;i<4;i++)addParticle({x:from.x+Math.cos(dir)*12,y:from.y+Math.sin(dir)*12,vx:rand(-35,35)+Math.cos(dir)*rand(15,55),vy:rand(-35,35)+Math.sin(dir)*rand(15,55),life:rand(.12,.28),max:.28,color:'#f4d58c',r:rand(1,3)})}
 function sword(){if(player.sword>0)return;player.sword=.42;SFX.play('sword');let hit=0;for(const s of farmAnimals){if(s.hp>0&&dist(player,s)<(s.kind==='cow'?62:48)&&Math.abs(Math.atan2(Math.sin(angle(player,s)-player.dir),Math.cos(angle(player,s)-player.dir)))<1.25){damageAnimal(s,36);hit++}}for(const e of enemies){if(e.hp>0&&dist(player,e)<58&&Math.abs(Math.atan2(Math.sin(angle(player,e)-player.dir),Math.cos(angle(player,e)-player.dir)))<1.25){e.hp-=48;hit++ ;if(e.hp<=0)kill(e)}}for(const c of camps){if(!c.destroyed&&dist(player,c)<c.r+40){damageCamp(c,70);hit++}}if(hit)toast('Sword strike!')}
@@ -1670,7 +1683,7 @@ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse.down
 window.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouse.down=false});
 function syncSoundBtn(){const b=$('sound-btn');b.classList.toggle('off',SFX.muted);b.setAttribute('aria-pressed',String(!SFX.muted));b.title=SFX.muted?'Sound off (M)':'Sound on (M)'}
 $('sound-btn').addEventListener('click',()=>{SFX.init();SFX.resume();SFX.toggle();syncSoundBtn()});syncSoundBtn();
-window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){SFX.init();SFX.resume();SFX.toggle();syncSoundBtn()}if(e.code==='F3'){e.preventDefault();debugOverlay=!debugOverlay;return}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&state==='playing')sword();if(e.code==='KeyF'&&state==='playing'){escortFormation=escortFormation==='wedge'?'line':'wedge';banner(escortFormation==='line'?'GUARD FORMATION · LINE':'GUARD FORMATION · WEDGE');toast('Personal guard formation changed')}if(e.code==='KeyR'&&state==='playing')reload();if(e.code==='KeyE'&&state==='playing'){if(cannonCooldown<=0){shoot(player,player.dir,'couto',88,390);cannonCooldown=4.5;toast('Bastion cannon fired · reloading')}else toast('Cannon reloading…')}});window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyM'&&!e.repeat){SFX.init();SFX.resume();SFX.toggle();syncSoundBtn()}if(e.code==='F3'){e.preventDefault();debugOverlay=!debugOverlay;return}keys[e.code]=true;if(state==='playing'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&state==='playing')sword();if(e.code==='KeyF')toggleFormation();if(e.code==='KeyR'&&state==='playing')reload();if(e.code==='KeyE')fireCannon()});window.addEventListener('keyup',e=>keys[e.code]=false);
 // ---------- Start screen: garrison deployment and fortress blueprint ----------
 const ROLE_IDS=['wall-count','guard-count','active-count'];
 function drawBlueprint(counts){
@@ -1715,8 +1728,8 @@ document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',(
 showZoom(false);restoreDeployment();updateDeployment();updateBest();
 $('start-btn').addEventListener('click',start);$('menu-btn').addEventListener('click',mainMenu);$('over-menu-btn').addEventListener('click',mainMenu);$('pause-btn').addEventListener('click',pause);$('resume-btn').addEventListener('click',pause);$('restart-btn').addEventListener('click',start);$('again-btn').addEventListener('click',()=>{if(runtimeError)location.reload();else start()});$('how-btn').addEventListener('click',()=>ui.orders.classList.remove('hidden'));$('close-orders').addEventListener('click',()=>ui.orders.classList.add('hidden'));
 $('touch-fire').addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true});$('touch-fire').addEventListener('pointerup',()=>touchFire=false);$('touch-fire').addEventListener('pointercancel',()=>touchFire=false);$('touch-fire').addEventListener('lostpointercapture',()=>touchFire=false);$('touch-sword').addEventListener('pointerdown',e=>{e.preventDefault();sword()});$('touch-reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
-$('touch-formation').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='playing'){escortFormation=escortFormation==='wedge'?'line':'wedge';$('touch-formation').textContent=escortFormation==='line'?'WEDGE':'LINE';toast('Guard formation · '+escortFormation.toUpperCase())}});
-$('touch-cannon').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='playing'){if(cannonCooldown<=0){shoot(player,player.dir,'couto',88,390);cannonCooldown=4.5;toast('Bastion cannon fired · reloading')}else toast('Cannon reloading…')}});
+$('touch-formation').addEventListener('pointerdown',e=>{e.preventDefault();toggleFormation()});
+$('touch-cannon').addEventListener('pointerdown',e=>{e.preventDefault();fireCannon()});
 const joy=$('joystick'),stick=$('stick'),aimJoy=$('aim-joystick'),aimStick=$('aim-stick');let joyId=null,aimJoyId=null;
 function moveJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=Math.min(1,43/(len||1));mobileMove={x:dx/43*scale,y:dy/43*scale};stick.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'}
 function resetJoy(){joyId=null;mobileMove={x:0,y:0};stick.style.transform='translate(0,0)'}
