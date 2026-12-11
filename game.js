@@ -1757,6 +1757,8 @@ $('trailer-sound').addEventListener('click',()=>{if(trailerVideo.paused){playTra
 trailerVideo.addEventListener('playing',()=>{hideTrailerPlay();trailerSound.textContent=trailerVideo.muted?'ENABLE SOUND':'MUTE SOUND'});
 trailerVideo.addEventListener('ended',finishTrailer);
 trailerVideo.addEventListener('error',()=>{showTrailerPlay('RETRY INTRO');trailerSound.textContent='VIDEO ERROR';const caption=trailerScreen.querySelector('.trailer-caption');if(caption)caption.textContent='INTRO VIDEO COULD NOT LOAD · RETRY OR SKIP'});
+// A failed <source> does not raise an error on the <video> itself. Offline, go straight to the menu.
+trailerVideo.querySelector('source').addEventListener('error',()=>{if(navigator.onLine===false)finishTrailer();else showTrailerPlay('RETRY INTRO')});
 trailerVideo.addEventListener('canplay',()=>{trailerSound.textContent='ENABLE SOUND';const caption=trailerScreen.querySelector('.trailer-caption');if(caption)caption.textContent='HOLD THE FORTRESS · DEFEND YOUR HERITAGE';if(!trailerAutoplayAttempted&&!trailerScreen.classList.contains('hidden')){trailerAutoplayAttempted=true;playTrailer(false)}});
 trailerVideo.addEventListener('loadeddata',()=>{if(trailerVideo.paused&&!trailerAutoplayAttempted&&!trailerScreen.classList.contains('hidden')){trailerAutoplayAttempted=true;playTrailer(false)}});
 reset();
