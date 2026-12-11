@@ -21,6 +21,7 @@
 .wave-banner{position:absolute;top:85px;left:50%;transform:translateX(-50%);font:700 16px Cinzel,serif;letter-spacing:3px;color:#f0d38c;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;white-space:nowrap}.wave-banner.show{opacity:1}.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#101a15e8;border:1px solid #c5a45b88;padding:8px 14px;font-size:11px;color:#f0d38c;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}.toast.show{opacity:1}
 .mobile-controls{position:absolute;inset:auto 0 14px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px;z-index:3;pointer-events:none}.joystick{width:112px;height:112px;border:2px solid #e0c47d88;background:#101a1577;border-radius:50%;position:relative;pointer-events:auto;touch-action:none}.stick{position:absolute;width:42px;height:42px;border-radius:50%;background:#d4b36aaa;border:2px solid #f3dda3;left:33px;top:33px}
 .mobile-actions{display:flex;gap:7px;align-items:flex-end;pointer-events:auto}.mobile-actions button{border:1px solid #d4b36a;background:#17271de8;color:#f0d38c;padding:12px 10px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1px;touch-action:none}.mobile-actions #touch-fire{background:#9b3e2f;color:white}
+@media(max-width:650px){.menu-card{padding:25px 20px}.faction-strip{gap:5px}.faction-strip span{font-size:7px}}
 .defender-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 12px;padding:10px 12px;max-width:390px;border:1px solid #bda36566;background:#101a1566;color:#d9c99f;font-size:10px;font-weight:700;letter-spacing:1.3px}.defender-choice select{min-width:135px;padding:9px 10px;background:#17271d;color:#f0d38c;border:1px solid #bda365aa;border-radius:2px;font:600 12px Inter,Arial,sans-serif}
 
 .deployment-panel{max-width:390px;margin:0 auto 12px;padding:10px 12px;border:1px solid #bda36566;background:#101a1566;text-align:left}
@@ -194,11 +195,7 @@ html,body{overscroll-behavior:none}
 .overlay:not(.victory-screen)>*{margin:auto}
 #fort-preview{touch-action:auto}
 
-/* ---- Collapsible sections: always open (no header) on large screens ---- */
-.fold{width:100%}
-.fold>summary{display:none}
-.menu-left .fold>*{margin-left:auto;margin-right:auto}
-.menu-actions{display:contents}
+/* ---- Fold-away HUD panels (phones) ---- */
 .map-toggle{display:none}
 .camp-objectives-heading{width:100%;min-height:0;background:none;border-width:0 0 1px;padding:0 0 7px;font:700 8px Inter,Arial,sans-serif;letter-spacing:1.2px;color:#d4b36a;text-align:left;cursor:default}
 
@@ -211,7 +208,7 @@ html,body{overscroll-behavior:none}
  .top-stats span:nth-child(2),.top-stats span:nth-child(4){display:none}
  .small-btn,#pause-btn{width:40px;height:40px;min-width:40px;min-height:40px}
  .footer{display:none}
- .overlay,.camp-objectives,.trailer-btn{backdrop-filter:none} /* blur is costly on phone GPUs */
+ #pause,.camp-objectives,.trailer-btn{backdrop-filter:none} /* blur is costly on phone GPUs */
 
  #hud .hud-left{top:6px;left:6px;gap:4px}
  #hud .hud-right{top:6px;right:6px;gap:4px}
@@ -240,30 +237,8 @@ html,body{overscroll-behavior:none}
 
  .mobile-actions button{min-height:44px}
 
- #menu{padding:8px}
- .menu-card.wide{width:100%;max-width:560px;grid-template-columns:1fr;gap:8px;padding:14px 12px}
- .menu-card.wide .eyebrow{letter-spacing:2px}
- .menu-left h1{font-size:clamp(22px,7vw,32px);margin:4px 0}
- .menu-left p{display:none}
- .best-record{margin:0;min-height:0}
- .fold>summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 10px;margin-bottom:4px;border:1px solid #bda36555;background:#ffffff08;color:#e6d8b2;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;list-style:none;text-align:left}
- .fold>summary::-webkit-details-marker{display:none}
- .fold>summary:after{content:"▾";color:var(--gold);font-size:14px}
- .fold[open]>summary:after{content:"▴"}
- #fort-preview{max-width:100%}
- .preview-legend{grid-template-columns:repeat(2,auto);font-size:8px;gap:4px 10px}
- .menu-left .faction-strip{margin:8px 0}
- .faction-strip{gap:5px}
- .menu-right .deployment-panel{padding:8px;margin-bottom:4px}
- .presets{margin-bottom:6px}.presets button{min-height:42px}
- .role-row{gap:6px;padding:5px 0}.role-info b{font-size:9px}.role-info small{font-size:8px}
- .stepper button{min-width:38px;min-height:40px}.stepper input{width:42px}
- .deployment-error:empty{display:none}
- .wall-note{font-size:11px!important;margin:0 0 6px!important}
- .menu-actions{display:block;position:sticky;bottom:-8px;z-index:2;padding:4px 0;background:#17271d}
- .gold-btn,.ghost-btn{min-height:44px;margin:3px 0;padding:10px}
- .compact{padding:20px 16px}.compact h2{margin:8px 0;font-size:28px}
- .orders-card .fold p{margin:4px 0 8px}
+ #pause .gold-btn,#pause .ghost-btn,#gameover .gold-btn,#gameover .ghost-btn{min-height:44px;margin:3px 0;padding:10px}
+ #pause .compact,#gameover .compact{padding:20px 16px}#pause h2,#gameover h2{margin:8px 0;font-size:28px}
 }
 @media (max-width:420px){
  .brand div{display:none}
@@ -280,7 +255,31 @@ html,body{overscroll-behavior:none}
  .mobile-right-controls{flex-direction:row-reverse;align-items:flex-end;max-width:none}
  .mobile-actions{width:280px;max-width:none}
  .toast{bottom:calc(112px + env(safe-area-inset-bottom))}
- .menu-card.wide{max-width:900px;grid-template-columns:.8fr 1.2fr;gap:10px;padding:10px 12px}
- #fort-preview{max-width:230px}
- .menu-left h1{font-size:22px}
+}
+
+/* ---- Start screen on phones ---- */
+@media(max-width:760px){
+ #menu{padding:8px;align-items:flex-start}
+ .menu-card.wide{width:100%;max-width:560px;grid-template-columns:1fr;gap:14px;padding:18px 14px;margin:auto}
+ .menu-left h1{font-size:clamp(25px,7vw,36px)}
+ .menu-left p{font-size:11px;margin-bottom:8px}
+ #fort-preview{max-width:190px}
+ .preview-legend{grid-template-columns:repeat(2,auto);font-size:7px;gap:4px 9px}
+ .menu-right{width:100%}
+ .deployment-panel{width:100%;padding:8px;margin-bottom:6px}
+ .role-row{gap:5px;padding:5px 0}
+ .role-info b{font-size:9px}.role-info small{font-size:8px}
+ .stepper button{min-width:34px;min-height:38px}.stepper input{width:42px;min-height:38px}
+ .wall-note{font-size:10px!important;line-height:1.45!important;margin-bottom:8px!important}
+ #menu .gold-btn,#menu .ghost-btn,#orders .gold-btn{min-height:46px;padding:12px;font-size:10px}
+ .orders-card{max-height:calc(100svh - 24px);overflow-y:auto}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .menu-card.wide{grid-template-columns:.8fr 1.2fr;gap:10px;padding:10px 12px}
+ #fort-preview{max-width:125px}
+ .menu-left p,.preview-legend{display:none}
+ .menu-left h1{font-size:23px}
+ .deployment-panel{padding:5px;margin-bottom:3px}
+ .role-row{padding:2px 0}
+ .wall-note{display:none}
 }

@@ -32,7 +32,7 @@ function screenPoint(p){return {x:(p.x-camera.x)*zoom+vw/2,y:(p.y-camera.y)*zoom
 function toast(t){ui.toast.textContent=t;ui.toast.classList.add('show');toastTimer=2.1}
 function banner(t){ui.banner.textContent=t;ui.banner.classList.add('show');bannerTimer=2.8}
 function clearNotices(){toastTimer=bannerTimer=0;ui.toast.classList.remove('show');ui.banner.classList.remove('show')}
-// ---- Collapsible sections (phones). Keep the query in step with the phone block in styles.css ----
+// ---- Fold-away map and camp list (phones). Keep the query in step with the phone block in styles.css ----
 const COMPACT=matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)');
 const UI_KEY='cmh-ui-v1';
 const uiOpen=(()=>{try{return JSON.parse(localStorage.getItem(UI_KEY))||{}}catch(e){return {}}})();
@@ -40,13 +40,11 @@ function rememberOpen(key,open){uiOpen[key]=open;try{localStorage.setItem(UI_KEY
 function syncPanels(){
  // Large screens show everything; phones show what the player last chose (closed by default).
  const compact=COMPACT.matches;
- document.querySelectorAll('details[data-fold]').forEach(d=>d.open=!compact||!!uiOpen[d.dataset.fold]);
  const camps=!compact||!!uiOpen.camps,map=compact&&!!uiOpen.map;
  $('camp-objectives').classList.toggle('collapsed',!camps);$('camp-toggle').setAttribute('aria-expanded',String(camps));
  $('map-toggle').setAttribute('aria-expanded',String(map));
  lastRenderAt=0;
 }
-document.querySelectorAll('details[data-fold]>summary').forEach(s=>s.addEventListener('click',()=>{const d=s.parentElement;if(COMPACT.matches)rememberOpen(d.dataset.fold,!d.open)}));
 // The map and the camp list share the same space on a phone, so opening one closes the other.
 $('camp-toggle').addEventListener('click',()=>{if(!COMPACT.matches)return;const open=!uiOpen.camps;rememberOpen('camps',open);if(open)rememberOpen('map',false);syncPanels()});
 $('map-toggle').addEventListener('click',()=>{const open=!uiOpen.map;rememberOpen('map',open);if(open)rememberOpen('camps',false);syncPanels()});

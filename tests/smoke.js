@@ -34,10 +34,6 @@ const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (
     await boot();
     const noSideScroll = () => page.evaluate(() => [document.documentElement, document.getElementById('menu')].every(e => e.scrollWidth <= e.clientWidth));
     check('menu has no horizontal scroll', await noSideScroll());
-    if (touch) {
-      check('sections start folded', !(await page.isVisible('#wall-count')));
-      await page.click('[data-fold=garrison]>summary');
-    }
     await page.click('[data-preset="45,10,25"]'); await page.click('[data-diff="2"]');
     await page.click('#start-btn');
     check('battle starts', (await state()).state === 'playing' && (await state()).wave === 1);
@@ -71,7 +67,6 @@ const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (
     check('back to menu', await page.isVisible('#menu'));
     await boot();
     check('garrison, difficulty and records are restored', await page.evaluate(() => document.getElementById('wall-count').value === '45' && document.querySelector('[data-diff="2"]').classList.contains('on') && /VICTORIES 1/.test(document.getElementById('best-record').textContent)));
-    if (touch) check('fold state is remembered', await page.isVisible('#wall-count'));
     check('no page errors ' + errors.join(' | '), errors.length === 0);
     await context.close();
   }
