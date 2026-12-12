@@ -1,65 +1,134 @@
 # Couto Misto Heritage
 
-A 2D top-down fortress-defense game built with HTML5 Canvas, CSS and vanilla JavaScript. Designed for GitHub Pages; no backend or build step is required.
+A top-down fortress-defence game inspired by the history and frontier heritage of **Couto Misto**. Defend a star-shaped fortress, lead your soldier beyond its walls, organise your garrison and survive increasingly demanding enemy waves.
 
-## Play
+**[▶ Play Couto Misto Heritage](https://tarveritasoficial.github.io/CoutoMistoHeritage/)**
 
-https://tarveritasoficial.github.io/CoutoMistoHeritage/
+[Source code](https://github.com/tarveritasoficial/CoutoMistoHeritage)
 
-## Install on Android
+## About the game
 
-Couto Misto Heritage is an installable Progressive Web App (PWA). Open the game in Chrome on Android, use the **Install app** button when it appears (or Chrome's menu → **Install app** / **Add to Home screen**), and launch it from the new home-screen icon. It opens in a standalone app window.
+Couto Misto Heritage is a browser-based game built with HTML5 Canvas, CSS and vanilla JavaScript. It is designed to run on desktop and mobile devices and can be installed on Android as a Progressive Web App (PWA).
 
-The service worker caches the game shell (HTML, CSS, JavaScript and app icons) after the first successful online visit. It asks the network first, so updates arrive on the next launch, and falls back to the cache so the core game loads offline. Intro and victory videos, Google Fonts and other external resources are not precached, so those extras may require an internet connection. Saved campaign records and garrison settings continue to use the browser's existing local storage on the same device and browser profile.
+The setting is fictionalised and historically inspired. The game is not a documentary reconstruction of a specific battle.
 
-To publish a PWA update, push to `main`; the Pages workflow publishes it. Installed apps pick up the new files the next time they open online.
+## Gameplay
+
+- Defend a **five-bastion star fortress** with destructible walls, gates and defensive positions.
+- Leave the fortress through its gates and fight in the surrounding countryside.
+- Face four invading factions: Portugal, Spain, France and England.
+- Survive progressive enemy waves and protect the fortress.
+- Destroy the four fortified enemy camps to achieve victory. Camps are protected until wave 10; each camp destroyed reduces the size of subsequent waves.
+- Manage health, ammunition, score and fortress condition.
+- Use muskets, a sword and the bastion cannon.
+- Organise your garrison and personal guard to balance fortress defence and field operations.
+
+## Garrison and defenders
+
+Configure your forces using four presets:
+
+- **Balanced**
+- **Garrison**
+- **Flying Column**
+- **Grand Army**
+
+The garrison system supports up to 200 soldiers, with up to 100 assigned to each role. Configure wall musketeers, a personal guard and active reserve defenders. You can also adjust the number of farmers assigned to each farm; farmers defend the countryside with slings.
 
 ## Controls
 
-- **WASD / Arrow keys:** move
-- **Mouse:** aim
-- **Left mouse button:** fire musket
-- **Space:** sword attack
-- **R:** reload
-- **M:** toggle sound (also the ♪ button)
-- **E:** fire the bastion cannon
-- **F:** toggle personal-guard formation (wedge / line)
-- **F3:** debug overlay
-- **Mouse wheel / +−⌖:** zoom
-- **Esc:** pause
-- **Mobile:** left joystick to move, right joystick to aim; FIRE, SWORD, RELOAD, LINE and CANNON buttons; MAP and CAMPS fold-out panels
+### Desktop
 
-## Current playable prototype
+| Input | Action |
+|---|---|
+| WASD / Arrow keys | Move |
+| Mouse | Aim |
+| Left mouse button | Fire musket |
+| Space | Sword attack |
+| R | Reload |
+| E | Fire the bastion cannon |
+| F | Toggle personal-guard formation (wedge / line) |
+| M | Toggle sound |
+| F3 | Toggle debug overlay |
+| Mouse wheel / on-screen zoom controls | Zoom |
+| Esc | Pause |
 
-- Star-shaped five-bastion fortress with destructible walls, gates and bastions
-- Large open countryside: leave through the gates (open to you and your guard) and fight outside
-- Four fortified enemy camps (France, Spain, Portugal, England) with garrisons; they are protected until wave 10, after which you can destroy them with sword or musket. Each camp lost means smaller waves, and destroying all four wins the game
-- Minimap and camp counter
-- Couto Misto player soldier with musket and sword
-- Configurable garrison with four presets (Balanced, Garrison, Flying Column, Grand Army; up to 200 soldiers, 100 per role): wall musketeers, a personal guard and active reserve defenders
-- Adjustable number of farmers (0–16 per farm) who defend the countryside with slings
-- Four invading factions: Portugal, Spain, France and England
-- Progressive enemy waves, score, health, ammunition and fortress condition
-- Riflemen, swordsmen, cavalry and elephant units
-- Villagers, flags, defensive cannon emplacements and combat effects
-- Responsive desktop and mobile interface
+### Mobile
 
-## Project files
+- Left joystick: move.
+- Right joystick: aim.
+- **FIRE**, **SWORD**, **RELOAD**, **LINE** and **CANNON**: combat and formation controls.
+- **MAP** and **CAMPS**: open or fold the corresponding panels.
 
-- `index.html` — game page and interface
-- `styles.css` — responsive historical military UI
-- `game.js` — Canvas rendering, player, AI, combat and waves
-- `.github/workflows/pages.yml` — automatic GitHub Pages deployment
+The interface adapts to smaller screens and touch input.
 
-## Deploy
+## Install on Android
 
-Run `node tests/smoke.js` (needs Playwright with Chromium) before pushing.
+Couto Misto Heritage is an installable PWA; no Play Store download is required.
 
-Every push to `main` triggers the Pages workflow. In repository settings, set **Settings → Pages → Build and deployment → Source** to **Deploy from a branch**, choose **gh-pages** and **/(root)**, then save.
+1. Open the [game website](https://tarveritasoficial.github.io/CoutoMistoHeritage/) in Chrome on Android.
+2. Allow the first online visit to finish loading.
+3. Use the in-game **Install app** prompt if available, or open Chrome's menu and select **Install app** / **Add to Home screen**.
+4. Launch the game using its home-screen icon.
 
-Historical note: this is a fictionalized, historically inspired game setting, not a documentary reconstruction of a specific battle.
+The installed experience opens in a standalone app window when supported by the browser and device.
 
-## Extras
+## Offline support and saved progress
 
-- Procedural battlefield sound (no audio files): gunfire, cannons, swords, wall impacts, wave horns.
-- Best score, best wave and victories are saved in your browser, along with your last garrison setup.
+The service worker caches the core game shell (HTML, CSS, JavaScript and app icons) after a successful online visit. It uses a network-first approach and falls back to cached files when offline, so the core game can load without a connection after caching.
+
+Some external extras, including intro and victory videos and Google Fonts, are not precached and may require an internet connection.
+
+Campaign records and garrison settings are stored in the browser's local storage. They remain associated with the same device and browser profile; clearing browser data or changing browser profiles may remove or make them unavailable.
+
+## Run locally
+
+No build process or backend server is required. Serve the repository root with a local static server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+## Tests
+
+Run the smoke test before publishing:
+
+```bash
+node tests/smoke.js
+```
+
+The test requires Playwright with Chromium available in the environment.
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `index.html` | Game page and interface |
+| `styles.css` | Responsive visual styling |
+| `game.js` | Canvas rendering, player, AI, combat and wave logic |
+| `.github/workflows/pages.yml` | Automatic publishing to GitHub Pages |
+
+## Deployment
+
+Every push to `main` triggers the GitHub Actions workflow. The workflow publishes the static site to the **gh-pages** branch.
+
+The repository's Pages configuration should use:
+
+- **Build and deployment source:** Deploy from a branch
+- **Branch:** `gh-pages`
+- **Folder:** `/(root)`
+
+After a successful deployment, open the live game:
+
+**[https://tarveritasoficial.github.io/CoutoMistoHeritage/](https://tarveritasoficial.github.io/CoutoMistoHeritage/)**
+
+Installed PWA versions pick up published updates the next time they launch online.
+
+## Audio and visual effects
+
+The game generates battlefield sound effects procedurally, including gunfire, cannon fire, sword impacts, wall impacts and wave horns. Best score, best wave, victories and the most recent garrison setup are saved locally in the browser.
+
+---
+
+A small interactive project exploring a distinctive chapter of Iberian frontier heritage through strategy, action and game design.
