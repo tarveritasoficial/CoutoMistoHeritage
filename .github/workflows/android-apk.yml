@@ -1,0 +1,81 @@
+name: Build Android APK
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'game.js'
+      - 'audio.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'icons/**'
+      - 'CoutoMistoHeritage_intro_720p.mp4'
+      - 'victory.mp4'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'game.js'
+      - 'audio.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'icons/**'
+      - 'CoutoMistoHeritage_intro_720p.mp4'
+      - 'victory.mp4'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build installable Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare web assets
+        run: npm run prepare:www
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Generate branded Android launcher icons
+        run: npx capacitor-assets generate --android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: couto-misto-heritage-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
