@@ -19,6 +19,7 @@ The setting is fictionalised and historically inspired. The game is not a docume
 - Face four invading factions: Portugal, Spain, France and England.
 - Survive progressive enemy waves and protect the fortress.
 - Destroy the four fortified enemy camps to achieve victory. Camps are protected until wave 10; each camp destroyed reduces the size of subsequent waves.
+- Each camp has its own colour (France blue, Spain yellow, Portugal green, England red), used on the battlefield, minimap, edge arrows and the camp list. Protected camps show a dashed shield ring and a **LOCKED** label until wave 10.
 - Manage health, ammunition, score and fortress condition.
 - Use muskets, a sword and the bastion cannon.
 - Organise your garrison and personal guard to balance fortress defence and field operations.
