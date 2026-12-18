@@ -11,11 +11,13 @@ const MAX_ROLE=100,MAX_TOTAL=200,MAX_FARMERS=16;
 const WORLD = {w:4400,h:3600,cx:2200,cy:1800};
 const FACTIONS = {
   couto:{name:'Couto Misto',a:'#244b36',b:'#d8b65f',dark:'#152e21'},
-  portugal:{name:'Portugal',a:'#a83235',b:'#287447',dark:'#681f27'},
-  spain:{name:'Spain',a:'#e3c23e',b:'#b8322d',dark:'#772521'},
-  france:{name:'France',a:'#315f9b',b:'#e7e8e3',dark:'#1c3557'},
-  england:{name:'England',a:'#b63c3c',b:'#eee9dc',dark:'#702323'}
+  portugal:{name:'Portugal',a:'#a83235',b:'#287447',dark:'#681f27',camp:'#35a86a'},
+  spain:{name:'Spain',a:'#e3c23e',b:'#b8322d',dark:'#772521',camp:'#e8bb26'},
+  france:{name:'France',a:'#315f9b',b:'#e7e8e3',dark:'#1c3557',camp:'#3f82d8'},
+  england:{name:'England',a:'#b63c3c',b:'#eee9dc',dark:'#702323',camp:'#e0483d'}
 };
+// Each enemy camp has its own colour (`camp`), shared by the battlefield, edge markers, minimap and the camp legend.
+for(const s of ['france','spain','portugal','england'])document.documentElement.style.setProperty('--camp-'+s,FACTIONS[s].camp);
 const keys = Object.create(null), mouse = {x:0,y:0,down:false};
 let escortFormation='wedge',friendlyUnits=[],farmAnimals=[],peasants=[],hudRefreshTimer=0;
 let dpr=1, vw=0,vh=0, camera={x:WORLD.cx,y:WORLD.cy}, zoom=1, state='menu', last=0, elapsed=0, wave=0, score=0, fortress=100, spawnClock=0, waveGap=3, enemies=[], bullets=[], particles=[], guards=[], escorts=[], cavalryCharges=[], defenders=[], villagers=[], sheep=[], cows=[], chickens=[], walls=[], camps=[], victoryTimer=0, waveActive=false, player, cannonCooldown=0, toastTimer=0, bannerTimer=0, reloadTimer=0, swordTimer=0, mobileMove={x:0,y:0}, mobileAim={x:0,y:0}, mobileAimActive=false, touchFire=false, idCounter=0, floaters=[];
@@ -1179,13 +1181,14 @@ function drawEnemyCamp(c){
   ctx.fillStyle='#8c8577';ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.fillText(c.name+' · DESTROYED',c.x,c.y-112);ctx.textAlign='left';return;
  }
  ctx.fillStyle='rgba(72,58,38,.5)';ctx.beginPath();ctx.arc(c.x,c.y,112,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=f.camp;ctx.beginPath();ctx.arc(c.x,c.y,112,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle=f.camp;ctx.lineWidth=4;ctx.stroke();ctx.restore();
  ctx.fillStyle='#5a4328';for(let k=0;k<34;k++){const a=k*Math.PI*2/34;if(Math.abs(Math.atan2(Math.sin(a-face),Math.cos(a-face)))<.24)continue;ctx.beginPath();ctx.arc(c.x+Math.cos(a)*100,c.y+Math.sin(a)*100,4.5,0,Math.PI*2);ctx.fill()}
- for(let k=0;k<6;k++){const a=k*Math.PI/3+.3,tx=c.x+Math.cos(a)*50,ty=c.y+Math.sin(a)*50+8;ctx.fillStyle='#d5c69b';ctx.beginPath();ctx.moveTo(tx-16,ty);ctx.lineTo(tx,ty-28);ctx.lineTo(tx+16,ty);ctx.closePath();ctx.fill();ctx.fillStyle=f.a;ctx.fillRect(tx-5,ty-10,10,10)}
- ctx.fillStyle='#3b2f20';ctx.fillRect(c.x-2,c.y-62,4,62);ctx.fillStyle=f.a;ctx.fillRect(c.x+2,c.y-60,32,18);ctx.fillStyle=f.b;ctx.fillRect(c.x+2,c.y-54,32,6);
+ for(let k=0;k<6;k++){const a=k*Math.PI/3+.3,tx=c.x+Math.cos(a)*50,ty=c.y+Math.sin(a)*50+8;ctx.fillStyle='#d5c69b';ctx.beginPath();ctx.moveTo(tx-16,ty);ctx.lineTo(tx,ty-28);ctx.lineTo(tx+16,ty);ctx.closePath();ctx.fill();ctx.fillStyle=f.camp;ctx.fillRect(tx-5,ty-10,10,10)}
+ ctx.fillStyle='#3b2f20';ctx.fillRect(c.x-2,c.y-62,4,62);ctx.fillStyle=f.camp;ctx.fillRect(c.x+2,c.y-60,32,18);ctx.fillStyle=f.b;ctx.fillRect(c.x+2,c.y-54,32,6);
  ctx.fillStyle='rgba(235,140,60,'+(.7+.3*Math.sin(elapsed*9+c.id))+')';ctx.beginPath();ctx.arc(c.x+14,c.y+20,5,0,Math.PI*2);ctx.fill();
  if(c.flash>0){ctx.fillStyle='rgba(255,236,190,'+Math.min(.55,c.flash*4)+')';ctx.beginPath();ctx.arc(c.x,c.y,c.r+8,0,Math.PI*2);ctx.fill()}
  const r=c.hp/c.max;ctx.fillStyle='#1a1510';ctx.fillRect(c.x-40,c.y-122,80,7);ctx.fillStyle=r>.5?'#c9a24a':r>.25?'#d98a3a':'#c64d3d';ctx.fillRect(c.x-39,c.y-121,78*r,5);
- ctx.fillStyle='#e8dcb8';ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.fillText(c.name,c.x,c.y-129);ctx.textAlign='left';
+ ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.strokeText(c.name,c.x,c.y-129);ctx.fillStyle=f.camp;ctx.fillText(c.name,c.x,c.y-129);ctx.textAlign='left';
 }
 let TREE_DECORATIONS=null;
 function drawTrees(){
@@ -1565,7 +1568,7 @@ function drawCampMarkers(){
  // keep markers clear of the minimap so their labels are never hidden behind it
  const mm=minimapRect(),mmR=mm?mm.mx+mm.mw+8:0,mmB=mm?mm.my+mm.mh+10:0;
  for(const c of camps){if(c.destroyed)continue;const sp=screenPoint(c),sx=sp.x,sy=sp.y;if(sx>=margin&&sx<=vw-margin&&sy>=top&&sy<=bottom)continue;const dx=sx-cx,dy=sy-cy,hw=Math.max(1,vw/2-margin),hh=Math.max(1,(bottom-top)/2),k=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),px0=cx+dx*k,py=cy+dy*k,px=(mm&&!COMPACT.matches&&px0<mmR+52&&py<mmB)?Math.min(mmR+52,vw-margin):px0,a=Math.atan2(dy,dx),f=FACTIONS[c.faction];
- ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=f.a;ctx.strokeStyle='#f3e6c5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-7);ctx.lineTo(-4,0);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=f.camp;ctx.strokeStyle='#f3e6c5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-7);ctx.lineTo(-4,0);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  const pct=Math.ceil(c.hp/c.max*100);ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.fillStyle='#f3e6c5';const label=c.name.replace(' CAMP',''),txt=label+' · '+pct+'%',tw=ctx.measureText(txt).width,lx=clamp(px,tw/2+6,vw-tw/2-6);ctx.strokeText(txt,lx,py-12);ctx.fillText(txt,lx,py-12);ctx.textAlign='left';
  }
 }
@@ -1651,7 +1654,7 @@ function drawMinimap(){
  // Camps and their faction colours.
  for(const c of camps){
   const cx=X(c.x),cy=Y(c.y),f=FACTIONS[c.faction]||FACTIONS.couto;
-  ctx.fillStyle=c.destroyed?'#59554b':f.a;ctx.fillRect(cx-3.5,cy-3.5,7,7);
+  ctx.fillStyle=c.destroyed?'#59554b':f.camp;ctx.fillRect(cx-3.5,cy-3.5,7,7);
   ctx.strokeStyle='#101a15';ctx.lineWidth=1;ctx.strokeRect(cx-3.5,cy-3.5,7,7);
   if(c.destroyed){ctx.strokeStyle='#eee1c7';ctx.beginPath();ctx.moveTo(cx-3,cy-3);ctx.lineTo(cx+3,cy+3);ctx.moveTo(cx+3,cy-3);ctx.lineTo(cx-3,cy+3);ctx.stroke()}
  }
