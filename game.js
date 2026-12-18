@@ -1571,7 +1571,7 @@ function drawCampMarkers(){
  const mm=minimapRect(),mmR=mm?mm.mx+mm.mw+8:0,mmB=mm?mm.my+mm.mh+10:0;
  for(const c of camps){if(c.destroyed)continue;const sp=screenPoint(c),sx=sp.x,sy=sp.y;if(sx>=margin&&sx<=vw-margin&&sy>=top&&sy<=bottom)continue;const dx=sx-cx,dy=sy-cy,hw=Math.max(1,vw/2-margin),hh=Math.max(1,(bottom-top)/2),k=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6)),px0=cx+dx*k,py=cy+dy*k,px=(mm&&!COMPACT.matches&&px0<mmR+52&&py<mmB)?Math.min(mmR+52,vw-margin):px0,a=Math.atan2(dy,dx),f=FACTIONS[c.faction];
  ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=f.camp;ctx.strokeStyle='#f3e6c5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-7);ctx.lineTo(-4,0);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
- const pct=Math.ceil(c.hp/c.max*100);ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.fillStyle='#f3e6c5';const label=c.name.replace(' CAMP',''),txt=label+' · '+pct+'%',tw=ctx.measureText(txt).width,lx=clamp(px,tw/2+6,vw-tw/2-6);ctx.strokeText(txt,lx,py-12);ctx.fillText(txt,lx,py-12);ctx.textAlign='left';
+ const pct=Math.ceil(c.hp/c.max*100);ctx.font='bold 9px Inter';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.fillStyle='#f3e6c5';const label=c.name.replace(' CAMP',''),txt=label+' · '+(wave<10?'LOCKED':pct+'%'),tw=ctx.measureText(txt).width,lx=clamp(px,tw/2+6,vw-tw/2-6);ctx.strokeText(txt,lx,py-12);ctx.fillText(txt,lx,py-12);ctx.textAlign='left';
  }
 }
 function drawOffscreenMarkers(){
@@ -1658,6 +1658,7 @@ function drawMinimap(){
   const cx=X(c.x),cy=Y(c.y),f=FACTIONS[c.faction]||FACTIONS.couto;
   ctx.fillStyle=c.destroyed?'#59554b':(f.camp||f.a);ctx.fillRect(cx-3.5,cy-3.5,7,7);
   ctx.strokeStyle='#101a15';ctx.lineWidth=1;ctx.strokeRect(cx-3.5,cy-3.5,7,7);
+  if(!c.destroyed&&wave<10){ctx.save();ctx.strokeStyle='#f3e6c5';ctx.setLineDash([2,2]);ctx.strokeRect(cx-5.5,cy-5.5,11,11);ctx.restore()}
   if(c.destroyed){ctx.strokeStyle='#eee1c7';ctx.beginPath();ctx.moveTo(cx-3,cy-3);ctx.lineTo(cx+3,cy+3);ctx.moveTo(cx+3,cy-3);ctx.lineTo(cx-3,cy+3);ctx.stroke()}
  }
  // Enemy wave positions.
