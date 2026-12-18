@@ -548,7 +548,7 @@ function reset(){
  for(let i=0;i<15;i++)villagers.push({x:WORLD.cx+rand(-205,205),y:WORLD.cy+rand(-165,165),dir:rand(0,6.28),speed:rand(8,17),panic:0});
  friendlyUnits=guards.concat(escorts,defenders,peasants);farmAnimals=sheep.concat(cows,chickens);hudRefreshTimer=0;ui.wave.textContent='0';ui.score.textContent='0';updateHud()
 }
-function updateCampObjectives(){const remaining=camps.filter(c=>!c.destroyed).length;const count=$('camp-objective-count');if(count)count.textContent=remaining+' / '+camps.length+' REMAINING';for(const c of camps){const row=$('camp-objective-'+c.id);if(!row)continue;const ratio=c.destroyed?0:clamp(c.hp/c.max,0,1);row.classList.toggle('destroyed',c.destroyed);const bar=row.querySelector('.camp-objective-fill');if(bar)bar.style.width=(ratio*100)+'%';const value=row.querySelector('.camp-objective-value');if(value)value.textContent=c.destroyed?'DESTROYED':Math.ceil(ratio*100)+'%';}}
+function updateCampObjectives(){const remaining=camps.filter(c=>!c.destroyed).length;const count=$('camp-objective-count');if(count)count.textContent=remaining+' / '+camps.length+' REMAINING';for(const c of camps){const row=$('camp-objective-'+c.id);if(!row)continue;const ratio=c.destroyed?0:clamp(c.hp/c.max,0,1);row.classList.toggle('destroyed',c.destroyed);const locked=!c.destroyed&&wave<10;row.classList.toggle('locked',locked);const bar=row.querySelector('.camp-objective-fill');if(bar)bar.style.width=(ratio*100)+'%';const value=row.querySelector('.camp-objective-value');if(value)value.textContent=c.destroyed?'DESTROYED':locked?'LOCKED · W10':Math.ceil(ratio*100)+'%';}}
 function updateHud(){updateCampObjectives();const playerRatio=clamp(player.hp/player.max,0,1),fortRatio=clamp(fortress/100,0,1);ui.health.style.width=(playerRatio*100)+'%';ui.health.style.background=playerRatio>.55?'#75ad69':playerRatio>.25?'#d1b46c':'#c64d3d';ui.healthText.textContent=Math.ceil(player.hp)+'%';ui.fort.style.width=(fortRatio*100)+'%';ui.fort.style.background=fortRatio>.55?'#d1b46c':fortRatio>.25?'#df9148':'#c64d3d';ui.fortText.textContent=Math.ceil(fortress)+'%';ui.ammo.textContent=player.ammo+' / '+player.maxAmmo;ui.reload.textContent=player.reload>0?'RELOADING':'READY';const rb=$('reload-bar');if(rb)rb.style.width=(player.reload>0?clamp(1-player.reload/1.25,0,1)*100:0)+'%';ui.guards.textContent=(guards.filter(g=>g.hp>0).length+escorts.filter(g=>g.hp>0).length+defenders.filter(g=>g.hp>0).length)+'/'+(guards.length+escorts.length+defenders.length);ui.wave.textContent=wave;ui.score.textContent=score;const up=walls.filter(w=>w.hp>0).length;ui.walls.textContent=up+'/'+walls.length;ui.walls.style.color=up<walls.length?'#f0a58f':'';const cl=camps.filter(c=>!c.destroyed).length;ui.camps.textContent=cl+'/'+camps.length}
 
 function launchCavalryCharge(bridge){
@@ -629,6 +629,7 @@ function sword(){if(player.sword>0)return;player.sword=.42;SFX.play('sword');let
 function spawnWave(){
  const alive=camps.filter(c=>!c.destroyed);if(!alive.length)return;
  wave++;ui.wave.textContent=wave;banner('ENEMY WAVE '+wave);SFX.play('horn');
+ if(wave===10)toast('The camps are no longer protected · destroy them to win');
  // fewer camps standing means smaller waves
  const active=enemies.reduce((n,e)=>n+(e.hp>0?1:0),0);
  const available=Math.max(0,MAX_ACTIVE_ENEMIES-active);
@@ -1182,6 +1183,7 @@ function drawEnemyCamp(c){
  }
  ctx.fillStyle='rgba(72,58,38,.5)';ctx.beginPath();ctx.arc(c.x,c.y,112,0,Math.PI*2);ctx.fill();
  ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=f.camp;ctx.beginPath();ctx.arc(c.x,c.y,112,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle=f.camp;ctx.lineWidth=4;ctx.stroke();ctx.restore();
+ if(wave<10){ctx.save();ctx.strokeStyle=f.camp;ctx.globalAlpha=.55+.2*Math.sin(elapsed*2.4+c.id);ctx.lineWidth=2.5;ctx.setLineDash([14,10]);ctx.lineDashOffset=-elapsed*10;ctx.beginPath();ctx.arc(c.x,c.y,122,0,Math.PI*2);ctx.stroke();ctx.restore()}
  ctx.fillStyle='#5a4328';for(let k=0;k<34;k++){const a=k*Math.PI*2/34;if(Math.abs(Math.atan2(Math.sin(a-face),Math.cos(a-face)))<.24)continue;ctx.beginPath();ctx.arc(c.x+Math.cos(a)*100,c.y+Math.sin(a)*100,4.5,0,Math.PI*2);ctx.fill()}
  for(let k=0;k<6;k++){const a=k*Math.PI/3+.3,tx=c.x+Math.cos(a)*50,ty=c.y+Math.sin(a)*50+8;ctx.fillStyle='#d5c69b';ctx.beginPath();ctx.moveTo(tx-16,ty);ctx.lineTo(tx,ty-28);ctx.lineTo(tx+16,ty);ctx.closePath();ctx.fill();ctx.fillStyle=f.camp;ctx.fillRect(tx-5,ty-10,10,10)}
  ctx.fillStyle='#3b2f20';ctx.fillRect(c.x-2,c.y-62,4,62);ctx.fillStyle=f.camp;ctx.fillRect(c.x+2,c.y-60,32,18);ctx.fillStyle=f.b;ctx.fillRect(c.x+2,c.y-54,32,6);
