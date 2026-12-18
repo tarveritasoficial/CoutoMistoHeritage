@@ -4,7 +4,7 @@
  try{muted=localStorage.getItem('cmh-muted')==='1'}catch(e){}
  const listener={x:0,y:0},lastPlayed={};
  // Minimum gap (seconds) per sound so a 200-man firing line stays a roar rather than a crash.
- const GAP={musket:.045,cannon:.12,sword:.07,kill:.06,wallhit:.09,break:.4,horn:2,hurt:.2,thud:.08};
+ const GAP={musket:.045,cannon:.12,sword:.07,kill:.06,wallhit:.09,break:.4,horn:2,hurt:.2,thud:.08,pickup:.1};
 
  function init(){
   if(ctx)return;
@@ -45,6 +45,7 @@
   break(t,o){burst(t,o,{dur:.9,from:900,to:60,gain:1});tone(t,o,{from:70,to:25,dur:.8,gain:.9});burst(t+.15,o,{dur:.6,type:'bandpass',from:600,to:200,q:1.5,gain:.5})},
   hurt(t,o){tone(t,o,{from:120,to:50,dur:.22,gain:.8});burst(t,o,{dur:.15,from:600,to:150,gain:.5})},
   thud(t,o){tone(t,o,{from:110,to:50,dur:.12,gain:.4})},
+  pickup(t,o){[[660,0],[880,.07]].forEach(([f,d])=>tone(t+d,o,{type:'triangle',from:f,to:f*1.02,dur:.16,gain:.3,attack:.01}))},
   // Two brass-like voices a fifth apart: the call to arms for each wave.
   horn(t,o){for(const f of [147,220]){const os=ctx.createOscillator();os.type='sawtooth';os.frequency.setValueAtTime(f*.96,t);os.frequency.linearRampToValueAtTime(f,t+.25);
    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(1500,t+.4);
