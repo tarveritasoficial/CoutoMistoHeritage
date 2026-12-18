@@ -19,6 +19,8 @@ const FACTIONS = {
 // Each enemy camp has its own colour (`camp`), shared by the battlefield, edge markers, minimap and the camp legend.
 for(const s of ['france','spain','portugal','england'])document.documentElement.style.setProperty('--camp-'+s,FACTIONS[s].camp);
 const keys = Object.create(null), mouse = {x:0,y:0,down:false};
+let streak=0,lastKillAt=-99,bestStreak=0,shake=0;
+const REDUCED_MOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let escortFormation='wedge',friendlyUnits=[],farmAnimals=[],peasants=[],hudRefreshTimer=0;
 let dpr=1, vw=0,vh=0, camera={x:WORLD.cx,y:WORLD.cy}, zoom=1, state='menu', last=0, elapsed=0, wave=0, score=0, fortress=100, spawnClock=0, waveGap=3, enemies=[], bullets=[], particles=[], guards=[], escorts=[], cavalryCharges=[], defenders=[], villagers=[], sheep=[], cows=[], chickens=[], walls=[], camps=[], victoryTimer=0, waveActive=false, player, cannonCooldown=0, toastTimer=0, bannerTimer=0, reloadTimer=0, swordTimer=0, mobileMove={x:0,y:0}, mobileAim={x:0,y:0}, mobileAimActive=false, touchFire=false, idCounter=0, floaters=[];
 const IS_TOUCH_DEVICE=matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints||0)>0;
@@ -70,7 +72,7 @@ function toggleFormation(){
 function fireCannon(){
  if(state!=='playing')return;
  if(cannonCooldown>0){toast('Cannon reloading…');return}
- shoot(player,player.dir,'couto',88,390);cannonCooldown=4.5;toast('Bastion cannon fired · reloading');
+ shoot(player,player.dir,'couto',88,390);cannonCooldown=4.5;shake=Math.max(shake,.5);toast('Bastion cannon fired · reloading');
 }
 function polygonPoints(cx,cy,r,n,rot=-Math.PI/2,inner){const pts=[];for(let i=0;i<n;i++){const a=rot+i*Math.PI*2/n;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r})}return pts}
 function starPoints(cx,cy,outer,inner,n=5){const pts=[];for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,r=i%2===0?outer:inner;pts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r})}return pts}
@@ -370,7 +372,7 @@ function damageCamp(c,amount){
  c.hp=Math.max(0,c.hp-amount);c.flash=.14;
  for(let i=0;i<3;i++)addParticle({x:c.x+rand(-40,40),y:c.y+rand(-40,40),vx:rand(-50,50),vy:rand(-70,-10),life:rand(.3,.7),max:.7,color:i%2?'#7d6a4a':'#c9b88a',r:rand(2,4)});
  if(c.hp>0)return;
- c.destroyed=true;c.destroyedAt=elapsed;score+=500;floaters.push({x:c.x,y:c.y-34,text:'+500 · '+c.name+' DESTROYED',life:2.4,max:2.4,big:true});
+ c.destroyed=true;c.destroyedAt=elapsed;shake=1;score+=500;floaters.push({x:c.x,y:c.y-34,text:'+500 · '+c.name+' DESTROYED',life:2.4,max:2.4,big:true});
  for(let i=0;i<46;i++)addParticle({x:c.x+rand(-70,70),y:c.y+rand(-70,70),vx:rand(-120,120),vy:rand(-150,-10),life:rand(.6,1.6),max:1.6,color:i%3?'#d9803a':'#4a4338',r:rand(2,7)});
  for(const e of enemies)if(e.camp===c&&e.hp>0)e.hp=0;
  const left=camps.filter(k=>!k.destroyed).length;
@@ -473,7 +475,7 @@ function damageWall(w,amount,x=w.mx,y=w.my){
  if(w.hp<=0)return;
  w.hp=Math.max(0,w.hp-amount);w.flash=.16;SFX.play(w.hp<=0?'break':'wallhit',x,y);
  for(let i=0;i<(w.hp<=0?16:3);i++)addParticle({x:x+rand(-6,6),y:y+rand(-6,6),vx:rand(-60,60),vy:rand(-60,60),life:rand(.3,.7),max:.7,color:i%2?'#b9ad8e':'#7d7358',r:rand(1.5,4)});
- if(w.hp<=0&&!w.down){w.down=true;toast(w.label.toUpperCase()+' BREACHED!')}
+ if(w.hp<=0&&!w.down){w.down=true;shake=Math.max(shake,.7);toast(w.label.toUpperCase()+' BREACHED!')}
 }
 function repairWalls(){
  let fixed=0,rebuilt=0;const fortBefore=fortress;fortress=Math.min(100,fortress+8);
@@ -523,7 +525,7 @@ function reset(){
  cannonCooldown=0;mouse.down=false;touchFire=false;clearNotices();
  cavalryCharges=[];for(const r of RIVER_DEFS)for(const b of r.bridges)b.chargeSent=false;
  camera.x=clamp(WORLD.cx,vw/(2*zoom),WORLD.w-vw/(2*zoom));camera.y=clamp(WORLD.cy,vh/(2*zoom),WORLD.h-vh/(2*zoom));
- wave=0;score=0;fortress=100;escortFormation='wedge';$('touch-formation').textContent='LINE';elapsed=0;campHintAt=-99;lastPlayerHp=100;spawnClock=0;waveGap=2;
+ wave=0;score=0;fortress=100;streak=0;lastKillAt=-99;bestStreak=0;shake=0;escortFormation='wedge';$('touch-formation').textContent='LINE';elapsed=0;campHintAt=-99;lastPlayerHp=100;spawnClock=0;waveGap=2;
  enemies=[];bullets=[];particles=[];floaters=[];corpses.length=0;villagers=[];sheep=[];guards=[];escorts=[];defenders=[];peasants=[];idCounter=0;
  const wallCount=clamp(Math.floor(Number($('wall-count').value)||0),0,MAX_ROLE);
  const guardCount=clamp(Math.floor(Number($('guard-count').value)||0),0,MAX_ROLE);
@@ -592,7 +594,7 @@ function hurtBuzz(){
  // after the first hit.
  const hit=player.hp<lastPlayerHp-1;lastPlayerHp=player.hp;
  if(!hit)return;
- SFX.play('hurt');
+ shake=Math.max(shake,.3);SFX.play('hurt');
  if(!touchSeen&&!matchMedia('(pointer:coarse)').matches)return;
  if(elapsed-buzzAt>.25&&navigator.vibrate){buzzAt=elapsed;navigator.vibrate(player.hp<=0?[80,40,80]:25)}
 }
@@ -717,17 +719,19 @@ function spawnOpeningArmy(){
  toast('Four nations attack from their camps, reinforced by a multinational army on the middle-left flank');
 }
 const corpses=[];
-function kill(e){if(e.dead)return;e.dead=true;SFX.play('kill',e.x,e.y);if(e.type!=='cannon'){corpses.push({x:e.x,y:e.y,dir:(e.dir||0)+rand(.8,2.2),faction:e.faction,type:e.type,life:16,max:16});if(corpses.length>90)corpses.shift()}const pts=e.type==='elephant'?120:e.type==='cavalry'?55:25;score+=pts;floaters.push({x:e.x,y:e.y-12,text:'+'+pts,life:1,max:1});for(let i=0;i<9;i++)addParticle({x:e.x,y:e.y,vx:rand(-80,80),vy:rand(-80,80),life:rand(.25,.65),max:.65,color:i%2?'#b8a27a':'#6e3d32',r:rand(2,5)})}
+// Kills within 3 seconds of each other build a streak: +25% score per 5 kills, up to double.
+function streakMult(){return 1+Math.min(4,Math.floor(streak/5))*.25}
+function kill(e){if(e.dead)return;e.dead=true;SFX.play('kill',e.x,e.y);if(e.type!=='cannon'){corpses.push({x:e.x,y:e.y,dir:(e.dir||0)+rand(.8,2.2),faction:e.faction,type:e.type,life:16,max:16});if(corpses.length>90)corpses.shift()}streak=elapsed-lastKillAt<3?streak+1:1;lastKillAt=elapsed;if(streak>bestStreak)bestStreak=streak;const mult=streakMult(),pts=Math.round((e.type==='elephant'?120:e.type==='cavalry'?55:25)*mult);score+=pts;floaters.push({x:e.x,y:e.y-12,text:'+'+pts+(mult>1?' ×'+mult:''),life:1,max:1});for(let i=0;i<9;i++)addParticle({x:e.x,y:e.y,vx:rand(-80,80),vy:rand(-80,80),life:rand(.25,.65),max:.65,color:i%2?'#b8a27a':'#6e3d32',r:rand(2,5)})}
 function nearestEnemy(p,max=900){let best=null,bd=max*max;for(const e of enemies){if(e.hp<=0)continue;const dx=p.x-e.x,dy=p.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
 // Reserves hold their line: they only react to enemies inside the fort or pressing against its walls.
 function nearestThreat(p,max=900){let best=null,bd=max*max;for(const e of enemies){if(e.hp<=0)continue;const cx=e.x-WORLD.cx,cy=e.y-WORLD.cy;if(cx*cx+cy*cy>193600)continue;const dx=p.x-e.x,dy=p.y-e.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
-function update(dt){if(state!=='playing')return;const breachOpen=walls.some(w=>w.hp<=0);if(victoryTimer>0){victoryTimer-=dt;if(victoryTimer<=0){victory();return}}elapsed+=dt;hudRefreshTimer+=dt;toastTimer=Math.max(0,toastTimer-dt);if(!toastTimer)ui.toast.classList.remove('show');bannerTimer=Math.max(0,bannerTimer-dt);if(!bannerTimer)ui.banner.classList.remove('show');
+function update(dt){if(state!=='playing')return;const breachOpen=walls.some(w=>w.hp<=0);if(victoryTimer>0){victoryTimer-=dt;if(victoryTimer<=0){victory();return}}elapsed+=dt;shake=Math.max(0,shake-dt*2.5);hudRefreshTimer+=dt;toastTimer=Math.max(0,toastTimer-dt);if(!toastTimer)ui.toast.classList.remove('show');bannerTimer=Math.max(0,bannerTimer-dt);if(!bannerTimer)ui.banner.classList.remove('show');
 const mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileMove.x,my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileMove.y;const ml=Math.hypot(mx,my)||1,mobileMoving=Math.hypot(mobileMove.x,mobileMove.y)>.12;player.vx=mx/ml*190;player.vy=my/ml*190;moveLand(player,player.vx*dt,player.vy*dt);pushOutOfWalls(player,12,true);
 const aim=worldPoint(mouse.x,mouse.y);if(mobileAimActive)player.dir=Math.atan2(mobileAim.y,mobileAim.x);else if(mobileMoving)player.dir=Math.atan2(mobileMove.y,mobileMove.x);else if(mouse.x||mouse.y)player.dir=angle(player,aim);if(touchFire&&!mobileAimActive&&!mobileMoving){const target=nearestEnemy(player,1000);if(target)player.dir=angle(player,target);else{const camp=camps.filter(c=>!c.destroyed).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(camp)player.dir=angle(player,camp)}}player.fire=Math.max(0,player.fire-dt);player.sword=Math.max(0,player.sword-dt);player.invuln=Math.max(0,player.invuln-dt);
 if(player.reload>0){player.reload-=dt;if(player.reload<=0){player.ammo=player.maxAmmo;toast('Musket reloaded')}}if((mouse.down||touchFire)&&player.fire<=0&&player.reload<=0){if(player.ammo>0){shoot(player,player.dir,'couto',40,760);player.ammo--;player.fire=.28}else reload()}
 if(cannonCooldown>0)cannonCooldown-=dt;
  for(const r of RIVER_DEFS)for(const b of r.bridges){if(riverBridgeAt(player.x,player.y,r)===b&&!b.chargeSent)launchCavalryCharge(b)}
-if(!enemies.some(e=>!e.campGuard)){if(waveActive){waveActive=false;repairWalls()}spawnClock+=dt;if(spawnClock>waveGap)spawnWave()}else spawnClock=0;
+if(!enemies.some(e=>!e.campGuard)){if(waveActive){waveActive=false;repairWalls();const bonus=wave*60+Math.round(fortress)*3;score+=bonus;toast('Wave '+wave+' cleared · +'+bonus+' bonus')}spawnClock+=dt;if(spawnClock>waveGap)spawnWave()}else spawnClock=0;
 for(const w of walls)w.flash=Math.max(0,w.flash-dt);updateCamps(dt);updateSheep(dt);updateCavalryCharges(dt);
 for(const g of guards){if(g.hp<=0)continue;const target=nearestEnemy(g,215);if(target){g.dir=angle(g,target);g.attack-=dt;if(g.attack<=0){shoot(g,g.dir,'couto',eliteDamage(g),500);g.attack=rand(1.2,2.1)}}else{const dx=g.home.x-g.x,dy=g.home.y-g.y;moveToward(g,g.home,Math.hypot(dx,dy)*Math.min(1,dt*1.5))}}
 for(let i=0;i<escorts.length;i++){
@@ -1549,7 +1553,7 @@ function drawCorpse(k){
  else{oval(0,0,8,5.4,k.faction==='couto'?'#8b6843':f.a);line(-4,-4,4,3,'#e6dfc8',1.2);oval(8,1,3.6,3.4,'#d8b990');oval(9,1,4,4.2,f.dark);line(-6,5,-14,7,'#22190f',2.6);line(-6,-4,-13,-6,'#22190f',2.6)}
  ctx.restore();
 }
-function draw(){updateCrowding();ctx.clearRect(0,0,vw,vh);drawTerrain();ctx.save();ctx.translate(vw/2,vh/2);ctx.scale(zoom,zoom);ctx.translate(-camera.x,-camera.y);
+function draw(){updateCrowding();const camX=camera.x,camY=camera.y;if(shake>0&&state==='playing'&&!REDUCED_MOTION){camera.x+=(Math.random()-.5)*shake*10;camera.y+=(Math.random()-.5)*shake*10}ctx.clearRect(0,0,vw,vh);drawTerrain();ctx.save();ctx.translate(vw/2,vh/2);ctx.scale(zoom,zoom);ctx.translate(-camera.x,-camera.y);
 for(const k of corpses)drawCorpse(k);
 for(const v of villagers){ctx.fillStyle='#d1c19c';ctx.beginPath();ctx.arc(v.x,v.y,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#594d3b';ctx.fillRect(v.x-3,v.y-3,6,5)}
 for(const s of sheep)drawSheep(s);for(const a of cows)drawFarmAnimal(a);for(const a of chickens)drawFarmAnimal(a);
@@ -1559,7 +1563,14 @@ for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=
 // floating score popups
 ctx.textAlign='center';for(const f of floaters){ctx.globalAlpha=clamp(f.life/f.max*1.8,0,1);ctx.font=(f.big?'bold 15px':'bold 12px')+' Inter,Arial,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.fillStyle=f.big?'#f0d38c':'#f3e6c5';ctx.strokeText(f.text,f.x,f.y);ctx.fillText(f.text,f.x,f.y)}ctx.globalAlpha=1;ctx.textAlign='left';
 if(player.sword>0){const s={x:player.x,y:player.y};ctx.strokeStyle='#f7e2a4';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,38,player.dir-.8,player.dir+.8);ctx.stroke()}
-ctx.restore();if(state==='playing'||state==='paused'){drawCampMarkers();drawOffscreenMarkers();drawMinimap()}if(state==='menu')drawMenuPreview()}
+ctx.restore();camera.x=camX;camera.y=camY;if(state==='playing'||state==='paused'){drawStreak();drawCampMarkers();drawOffscreenMarkers();drawMinimap()}if(state==='menu')drawMenuPreview()}
+// Streak counter under the top bar while a kill streak is alive; the bar drains as the 3 s window closes.
+function drawStreak(){
+ if(streak<5||elapsed-lastKillAt>=3)return;
+ const left=1-(elapsed-lastKillAt)/3,x=vw/2,y=COMPACT.matches?150:34,t='STREAK '+streak+' · ×'+streakMult();
+ ctx.save();ctx.textAlign='center';ctx.font='bold 13px Inter,Arial,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#101a15';ctx.fillStyle='#f0d38c';ctx.strokeText(t,x,y);ctx.fillText(t,x,y);
+ ctx.fillStyle='#101a15';ctx.fillRect(x-40,y+6,80,4);ctx.fillStyle='#d1b46c';ctx.fillRect(x-40,y+6,80*left,4);ctx.restore();
+}
 // arrows at the screen edge point to attackers that are outside the camera view
 function drawCampMarkers(){
  // With the touch controls on screen the zoom buttons, aim stick and action row cover the right and

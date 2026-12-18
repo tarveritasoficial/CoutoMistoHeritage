@@ -21,6 +21,8 @@ The setting is fictionalised and historically inspired. The game is not a docume
 - Destroy the four fortified enemy camps to achieve victory. Camps are protected until wave 10; each camp destroyed reduces the size of subsequent waves.
 - Each camp has its own colour (France blue, Spain yellow, Portugal green, England red), used on the battlefield, minimap, edge arrows and the camp list. Protected camps show a dashed shield ring and a **LOCKED** label until wave 10.
 - Manage health, ammunition, score and fortress condition.
+- Chain kills within 3 seconds to build a **kill streak**: +25% score for every 5 kills, up to double. Clearing a wave awards a bonus that grows with the wave number and the fortress's condition.
+- Cannon fire, breached walls, taking damage and destroyed camps add a short screen shake (disabled automatically if your device requests reduced motion).
 - Use muskets, a sword and the bastion cannon.
 - Organise your garrison and personal guard to balance fortress defence and field operations.
 
