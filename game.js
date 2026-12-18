@@ -1654,7 +1654,7 @@ function drawMinimap(){
  // Camps and their faction colours.
  for(const c of camps){
   const cx=X(c.x),cy=Y(c.y),f=FACTIONS[c.faction]||FACTIONS.couto;
-  ctx.fillStyle=c.destroyed?'#59554b':f.camp;ctx.fillRect(cx-3.5,cy-3.5,7,7);
+  ctx.fillStyle=c.destroyed?'#59554b':(f.camp||f.a);ctx.fillRect(cx-3.5,cy-3.5,7,7);
   ctx.strokeStyle='#101a15';ctx.lineWidth=1;ctx.strokeRect(cx-3.5,cy-3.5,7,7);
   if(c.destroyed){ctx.strokeStyle='#eee1c7';ctx.beginPath();ctx.moveTo(cx-3,cy-3);ctx.lineTo(cx+3,cy+3);ctx.moveTo(cx+3,cy-3);ctx.lineTo(cx-3,cy+3);ctx.stroke()}
  }

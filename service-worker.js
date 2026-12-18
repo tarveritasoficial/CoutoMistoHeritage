@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'couto-misto-shell-v2';
+const CACHE_NAME = 'couto-misto-shell-v3';
 const CORE_ASSETS = [
   './index.html',
   './styles.css',
